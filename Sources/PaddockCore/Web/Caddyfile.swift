@@ -7,6 +7,16 @@ public enum Caddyfile {
     /// (`VALET_STATIC_PREFIX` in Resources/router/server.php).
     static let valetStaticPrefix = "41c270e4-5535-4daa-b23e-c269744c2f45"
 
+    /// The sites other devices may open through the LAN listener. Each is served on the two LAN sockets
+    /// exactly as on this Mac's own: same names, same certificate, same proxy routes.
+    public struct LANSharing: Equatable, Sendable {
+        public var sites: [String]
+
+        public init(sites: [String]) {
+            self.sites = sites
+        }
+    }
+
     /// The name of Paddock's local certificate authority. Its root's common name starts with it; Caddy's
     /// default ("Caddy Local Authority") is shared with other Caddy-based tools, whose roots browsers
     /// could pick instead by name.
@@ -17,7 +27,8 @@ public enum Caddyfile {
     /// its own block(s) where each route is handled before the PHP router; every other site renders as without.
     public static func render(sites: [Site], defaultPHP: PHPVersion, paths: Paths,
                               settings: Settings, namesAuthority: Bool = true,
-                              proxies: [String: [String: Int]] = [:], dumpsTo: Int? = nil) -> String {
+                              proxies: [String: [String: Int]] = [:], dumpsTo: Int? = nil,
+                              lan: LANSharing? = nil) -> String {
         // With a listener for dumps, every PHP request is told to send its `dump()` output there
         // (`DumpDestination`): two FastCGI variables, which PHP shows a site as `$_SERVER` entries.
         let dumps = DumpDestination.environment(port: dumpsTo).sorted { $0.key < $1.key }
@@ -25,6 +36,9 @@ public enum Caddyfile {
         let serverPHP = Bundled.resources.appendingPathComponent("router/server.php").path
         let httpBind = quote("unix/" + paths.httpSocket.path)
         let httpsBind = quote("unix/" + paths.httpsSocket.path)
+        let lanHTTPBind = quote("unix/" + paths.lanHTTPSocket.path)
+        let lanHTTPSBind = quote("unix/" + paths.lanSocket.path)
+        let shared = Set(lan?.sites ?? [])
         let pki = namesAuthority ? """
 
                 pki {
@@ -35,6 +49,28 @@ public enum Caddyfile {
                     }
                 }
             """ : ""
+        // Rendered only while a site is shared, so a Mac that shares nothing has the config it always had.
+        let pinned = shared.isEmpty ? "" : """
+        # The same, for a site served to other devices: the router serves that one folder or nothing.
+        (paddock_php_only) {
+            reverse_proxy "unix/{args[0]}" {
+                transport fastcgi {
+                    env SCRIPT_FILENAME \(quote(serverPHP))
+                    env PADDOCK_ROUTER_HOME \(quote(paths.routerHome.path))
+                    env PADDOCK_SITE_PATH "{args[1]}"\(dumps)
+                }
+                @accel header X-Accel-Redirect *
+                handle_response @accel {
+                    root * /
+                    rewrite * {rp.header.X-Accel-Redirect}
+                    uri strip_prefix /\(valetStaticPrefix)
+                    file_server
+                }
+            }
+        }
+
+
+        """ + "\n"
         var out = """
         {
             admin \(quote("unix/" + paths.caddyAdminSocket.path))
@@ -62,7 +98,7 @@ public enum Caddyfile {
             }
         }
 
-        # Every other host on the HTTP port, subdomains included (api.myapp.test). Only .test resolves
+        \(pinned)# Every other host on the HTTP port, subdomains included (api.myapp.test). Only .test resolves
         # here, and the router picks the site from the host. Named site blocks below take precedence.
         # Caddy listens only on Unix sockets; the port helper forwards the HTTP and HTTPS ports to them.
         http:// {
@@ -77,57 +113,83 @@ public enum Caddyfile {
 
         for site in sites.sorted(by: { $0.name < $1.name }) {
             let routes = proxyRoutes(proxies[site.name] ?? [:])
-            guard site.secured || site.pinned || !routes.isEmpty else { continue }
             let socket = quote(paths.fpmSocket(site.php).path)
-            if !routes.isEmpty {
-                out += site.secured ? """
-
-                https://\(site.host), https://*.\(site.host) {
-                    bind \(httpsBind)
-                    tls internal
-                \(routed(routes, socket: socket))
-                }
-
-                http://\(site.host), http://*.\(site.host) {
-                    bind \(httpBind)
-                    redir https://\(httpsAuthority){uri}
-                }
-
-                """ : """
-
-                http://\(site.host), http://*.\(site.host) {
-                    bind \(httpBind)
-                \(routed(routes, socket: socket))
-                }
-
-                """
-            } else if site.secured {
-                out += """
-
-                https://\(site.host), https://*.\(site.host) {
-                    bind \(httpsBind)
-                    tls internal
-                    import paddock_php \(socket)
-                }
-
-                http://\(site.host), http://*.\(site.host) {
-                    bind \(httpBind)
-                    redir https://\(httpsAuthority){uri}
-                }
-
-                """
-            } else {
-                out += """
-
-                http://\(site.host), http://*.\(site.host) {
-                    bind \(httpBind)
-                    import paddock_php \(socket)
-                }
-
-                """
+            if site.secured || site.pinned || !routes.isEmpty {
+                out += siteBlocks(site, routes: routes, php: "import paddock_php \(socket)",
+                                  httpBind: httpBind, httpsBind: httpsBind, httpsAuthority: httpsAuthority)
+            }
+            // A shared site is served again on the LAN sockets: the same names, certificate and routes, but
+            // the router is told the one folder it may serve. Its wildcard would otherwise let a device
+            // reach another site whose folder is named under this one (admin.blog beside blog).
+            if shared.contains(site.name) {
+                out += siteBlocks(site, routes: routes,
+                                  php: "import paddock_php_only \(socket) \(quote(site.path))",
+                                  httpBind: lanHTTPBind, httpsBind: lanHTTPSBind, httpsAuthority: httpsAuthority)
             }
         }
+
+        if lan != nil {
+            // Any other host asked of the LAN listener over plain HTTP: not a site, so not served.
+            out += """
+
+            http:// {
+                bind \(lanHTTPBind)
+                respond \(quote(Messages.lanNotShared)) 404
+            }
+
+            """
+        }
+        if sites.contains(where: { shared.contains($0.name) && $0.secured }) {
+            // Caddy holds every secured site's certificate, so a device asking the LAN socket for a site
+            // nobody shared would still complete the handshake. It gets the same refusal, never the site.
+            out += """
+
+            https:// {
+                bind \(lanHTTPSBind)
+                tls internal
+                respond \(quote(Messages.lanNotShared)) 404
+            }
+
+            """
+        }
         return out
+    }
+
+    static func htmlEscape(_ s: String) -> String {
+        s.replacingOccurrences(of: "&", with: "&amp;")
+            .replacingOccurrences(of: "<", with: "&lt;")
+            .replacingOccurrences(of: ">", with: "&gt;")
+            .replacingOccurrences(of: "\"", with: "&quot;")
+    }
+
+    /// One site's block(s) on a pair of sockets. `php` is the line that hands a request to the router.
+    static func siteBlocks(_ site: Site, routes: [(prefix: String, port: Int)], php: String,
+                           httpBind: String, httpsBind: String, httpsAuthority: String) -> String {
+        let body = routes.isEmpty ? "    \(php)" : routed(routes, php: php)
+        guard site.secured else {
+            return """
+
+            http://\(site.host), http://*.\(site.host) {
+                bind \(httpBind)
+            \(body)
+            }
+
+            """
+        }
+        return """
+
+        https://\(site.host), https://*.\(site.host) {
+            bind \(httpsBind)
+            tls internal
+        \(body)
+        }
+
+        http://\(site.host), http://*.\(site.host) {
+            bind \(httpBind)
+            redir https://\(httpsAuthority){uri}
+        }
+
+        """
     }
 
     /// A site's routes as rendered: only prefixes that pass the file's own rule (checked again here) and ports in
@@ -141,14 +203,14 @@ public enum Caddyfile {
     /// Inside a site block (indented one level): each route as `handle "<p>/*"` and `handle "<p>"` to
     /// 127.0.0.1:<port> (the path kept as it is; websockets pass through), then the PHP router for everything
     /// else, then a short plain 502 for a route whose port nothing listens on.
-    static func routed(_ routes: [(prefix: String, port: Int)], socket: String) -> String {
+    static func routed(_ routes: [(prefix: String, port: Int)], php: String) -> String {
         var lines: [String] = []
         for route in routes {
             for matcher in [route.prefix + "/*", route.prefix] {
                 lines += ["    handle \(quote(matcher)) {", "        reverse_proxy 127.0.0.1:\(route.port)", "    }"]
             }
         }
-        lines += ["    handle {", "        import paddock_php \(socket)", "    }", "    handle_errors 502 {"]
+        lines += ["    handle {", "        \(php)", "    }", "    handle_errors 502 {"]
         for (index, route) in routes.enumerated() {
             lines.append("        @proxy\(index) path \(quote(route.prefix)) \(quote(route.prefix + "/*"))")
             lines.append("        respond @proxy\(index) \(quote(Messages.nothingListening(port: route.port, prefix: route.prefix))) 502")

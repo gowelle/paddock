@@ -31,6 +31,12 @@ final class RouterConfigTests: XCTestCase {
         XCTAssertEqual(json["paths"] as? [String], [sitesDir, "/a/b", "/c d"])
     }
 
+    /// Sites keep their own names on the network, so the router is told about no second suffix.
+    func testConfigNamesNoLanDomain() throws {
+        try RouterConfig.write(state: State(), paths: paths, settings: Settings())
+        XCTAssertNil(try config()["lan_domain"])
+    }
+
     /// A real directory for a link to point at (the registry serves only links to directories, and the
     /// router follows the same rule).
     private func target(_ name: String) throws -> String {

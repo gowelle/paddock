@@ -17,7 +17,20 @@ public enum PortHelperLocator {
         return binary(executableDirectories: directories, resources: Bundled.resources)
     }
 
-    static func binary(executableDirectories directories: [URL], resources: URL) -> URL? {
+    /// Another of Paddock's programs (`paddockd`), found in the same places as the port helper.
+    public static func binary(named name: String) -> URL? {
+        var directories: [URL] = []
+        if let argv0 = CommandLine.arguments.first, argv0.contains("/") {
+            directories.append(URL(fileURLWithPath: argv0).resolvingSymlinksInPath().deletingLastPathComponent())
+        }
+        if let executable = Bundle.main.executableURL {
+            directories.append(executable.resolvingSymlinksInPath().deletingLastPathComponent())
+        }
+        return binary(executableDirectories: directories, resources: Bundled.resources, name: name)
+    }
+
+    static func binary(executableDirectories directories: [URL], resources: URL,
+                       name: String = PortHelperLocator.name) -> URL? {
         let candidates = directories.map { $0.appendingPathComponent(name) } + [
             resources.deletingLastPathComponent().appendingPathComponent("MacOS/\(name)").standardizedFileURL,
             resources.appendingPathComponent(name),

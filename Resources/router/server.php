@@ -65,6 +65,13 @@ if (is_null($valetSitePath) && is_null($valetSitePath = $server->defaultSitePath
 
 $valetSitePath = realpath($valetSitePath);
 
+// Paddock: a request that arrived for one site only (PADDOCK_SITE_PATH, set on the sockets other devices
+// reach) is served from that site's folder or not at all, whatever folder its host name would pick.
+$paddockOnlySite = $_SERVER['PADDOCK_SITE_PATH'] ?? '';
+if ($paddockOnlySite !== '' && ($valetSitePath === false || $valetSitePath !== realpath($paddockOnlySite))) {
+    Server::show404();
+}
+
 /**
  * Find the appropriate Valet driver for the request.
  */

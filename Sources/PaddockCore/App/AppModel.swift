@@ -261,6 +261,24 @@ public final class AppModel: ObservableObject {
     public var systemIntegrationEnabled: Bool { services?.isSystemIntegrationEnabled ?? false }
     public var sitesFolder: URL? { parked.first.map { URL(fileURLWithPath: $0, isDirectory: true) } }
 
+    /// The page another device opens to set itself up for the shared sites; nil unless sharing is on, the
+    /// listener runs, and this Mac has an address.
+    public var lanURL: String? {
+        guard let lan = status?.lan, lan.enabled, lan.running, let address = lan.address else { return nil }
+        return LAN.setupURL(address: address, port: lan.port)
+    }
+
+    /// What a device scans to reach one shared site: the setup page, which links the site once the device
+    /// is set up. The site itself opens at its usual address (`site.url`). Nil while it can't be reached.
+    public func lanURL(for site: Site) -> String? {
+        lanURL
+    }
+
+    /// Puts a LAN link on the pasteboard. Not concealed: it holds no secret.
+    public func copyLANLink(_ url: String) {
+        copyText?(url, false)
+    }
+
     /// Xdebug is switched on for the version.
     public func isXdebugOn(_ v: PHPVersion) -> Bool { status?.xdebug.contains(v) ?? false }
 

@@ -21,6 +21,11 @@ Copied unmodified except for the edits listed below:
 3. `cli/includes/require-drivers.php`: the driver directory is now
    `__DIR__.'/../Valet/Drivers'` instead of `./cli/Valet/Drivers`; the helper
    variable is unset at the end with the others.
+5. `server.php`: when the `PADDOCK_SITE_PATH` FastCGI param is set, the
+   request is answered 404 unless the folder its host name resolves to is that
+   folder. Paddock sets it on the sockets other devices reach, so a shared
+   site's wildcard (`*.blog.test`) cannot serve another site whose folder is
+   named under it (`admin.blog`).
 4. `cli/templates/404.html`: the page title reads `Paddock - Not Found`
    instead of `Valet - Not Found`, so visitors see Paddock's name.
 

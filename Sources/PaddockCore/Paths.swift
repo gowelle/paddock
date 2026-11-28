@@ -43,11 +43,17 @@ public struct Paths: Sendable {
     public var httpSocket: URL { run.appendingPathComponent("http.sock") }
     /// Caddy serves HTTPS here; the helper forwards the HTTPS port to it.
     public var httpsSocket: URL { run.appendingPathComponent("https.sock") }
+    /// Caddy serves the sites chosen for the LAN over HTTPS here; the LAN listener copies to it.
+    public var lanSocket: URL { run.appendingPathComponent("lan.sock") }
+    /// The same sites over plain HTTP (a secured site only redirects there).
+    public var lanHTTPSocket: URL { run.appendingPathComponent("lan-http.sock") }
+    /// The setup files the LAN listener serves to a device (`LANFiles`).
+    public var lanFiles: URL { run.appendingPathComponent("lan", isDirectory: true) }
 
     /// The first Unix socket of the web stack whose path is too long for macOS (more than 103 bytes:
     /// `sun_path` holds 104 including the terminating NUL), or nil when they all fit.
     public var tooLongSocket: String? {
-        [httpSocket, httpsSocket, caddyAdminSocket].map(\.path).first { Wire.socketAddress($0) == nil }
+        [httpSocket, httpsSocket, lanSocket, lanHTTPSocket, caddyAdminSocket].map(\.path).first { Wire.socketAddress($0) == nil }
     }
 
     /// Added services: shared binaries in `bin/`, and one folder per instance.
