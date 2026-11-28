@@ -1,5 +1,14 @@
 import Foundation
 
+/// What the Overview can do about an item where it is shown, without going to its area.
+public enum OverviewAction: Equatable, Sendable {
+    case restartTask(site: String, task: String)
+    case restartService(name: String)
+
+    /// The word on its button.
+    public var title: String { "Restart" }
+}
+
 /// One thing Paddock runs, as the main window's Overview shows it: a site, a service or a site task.
 public struct OverviewItem: Equatable, Identifiable, Sendable {
     public enum Kind: String, Sendable { case site, service, task }
@@ -28,14 +37,18 @@ public struct OverviewItem: Equatable, Identifiable, Sendable {
     /// What a table row adds that a lozenge has no room for: a service's port, why a task crashed.
     public let info: String?
     public let state: State
+    /// The fix offered on the row itself, for the things a restart can put right.
+    public let action: OverviewAction?
     public var id: String { "\(kind.rawValue):\(title):\(detail ?? "")" }
 
-    public init(kind: Kind, title: String, detail: String? = nil, info: String? = nil, state: State) {
+    public init(kind: Kind, title: String, detail: String? = nil, info: String? = nil, state: State,
+                action: OverviewAction? = nil) {
         self.kind = kind
         self.title = title
         self.detail = detail
         self.info = info
         self.state = state
+        self.action = action
     }
 
     /// The words on its status lozenge: the title, then the detail when there is one.
@@ -103,7 +116,8 @@ extension AppModel {
             case .stopped:
                 return OverviewItem(kind: .service, title: service.displayName, detail: "stopped", state: .stopped)
             case .crashed:
-                return OverviewItem(kind: .service, title: service.displayName, detail: "crashed", state: .broken)
+                return OverviewItem(kind: .service, title: service.displayName, detail: "crashed", state: .broken,
+                                    action: .restartService(name: service.name))
             case .portInUse(let holder):
                 return OverviewItem(kind: .service, title: service.displayName, detail: "port in use",
                                     info: "port in use by \(holder)", state: .broken)
@@ -122,7 +136,8 @@ extension AppModel {
                 case .running, .alreadyRunning:
                     return OverviewItem(kind: .task, title: title, state: .running)
                 case .crashed(let reason):
-                    return OverviewItem(kind: .task, title: title, detail: "crashed", info: reason, state: .broken)
+                    return OverviewItem(kind: .task, title: title, detail: "crashed", info: reason, state: .broken,
+                                        action: .restartTask(site: site.name, task: task.name))
                 default:
                     return OverviewItem(kind: .task, title: title, detail: Self.overviewDetail(of: task.state),
                                         state: .stopped)
@@ -164,6 +179,22 @@ extension AppModel {
             .filter { $0.0 > 0 }
             .map { "\($0.0) \($0.1)\($0.0 == 1 ? "" : "s")" }
         return parts.isEmpty ? "Nothing yet" : parts.joined(separator: " · ")
+    }
+
+    /// Does what a row's button offers.
+    public func perform(_ action: OverviewAction) async {
+        switch action {
+        case .restartTask(let site, let task): await restartTask(site: site, task: task)
+        case .restartService(let name): await perform(.serviceRestart(name: name))
+        }
+    }
+
+    /// Whether that action is under way, so its button can wait.
+    public func isBusy(_ action: OverviewAction) -> Bool {
+        switch action {
+        case .restartTask(let site, let task): return isBusy(.taskRestart(site: site, task: task))
+        case .restartService(let name): return isBusy(.serviceRestart(name: name))
+        }
     }
 
     /// Broken, then stopped, then running; the order given within each.

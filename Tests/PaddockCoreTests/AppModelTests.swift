@@ -1890,7 +1890,8 @@ final class AppModelOverviewTests: XCTestCase {
             OverviewItem(kind: .site, title: "blog.test", state: .running),
         ])
         XCTAssertEqual(model.overviewTasks, [
-            OverviewItem(kind: .task, title: "queue · shop.test", detail: "crashed", info: "exited with status 1", state: .broken),
+            OverviewItem(kind: .task, title: "queue · shop.test", detail: "crashed", info: "exited with status 1", state: .broken,
+                         action: .restartTask(site: "shop", task: "queue")),
             OverviewItem(kind: .task, title: "scheduler · shop.test", state: .running),
         ])
         XCTAssertEqual(model.overviewLozenges.map(\.label), ["shop.test · queue crashed", "blog.test"],
@@ -1921,6 +1922,8 @@ final class AppModelOverviewTests: XCTestCase {
         }
         XCTAssertEqual(model.overviewServices.map(\.state),
                        [.broken, .broken, .broken, .stopped, .stopped, .running], "broken, then stopped, then running")
+        XCTAssertEqual(model.overviewServices.compactMap(\.action), [.restartService(name: "S3")],
+                       "a crash is what a restart can put right; a held port or missing files are not")
         XCTAssertEqual(model.overviewSummary, "6 services")
         XCTAssertEqual(model.overviewTally.sentence, "1 of 6 running · 3 need attention · 2 stopped")
     }

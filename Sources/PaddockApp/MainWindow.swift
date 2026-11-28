@@ -48,6 +48,7 @@ enum MainArea: String, CaseIterable, Identifiable {
         (nil, [.overview, .sites, .services, .tasks]),
         ("Tools", [.mail, .logs, .dumps, .databases]),
         ("Reach", [.devices, .doctor]),
+        (nil, [.settings]),
     ]
 }
 
@@ -62,6 +63,7 @@ struct MainWindowView: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var doctor: DoctorModel
     @SwiftUI.State var area: MainArea = .overview
+    @Environment(\.controlActiveState) private var activeState
 
     var body: some View {
         NavigationSplitView {
@@ -70,6 +72,9 @@ struct MainWindowView: View {
                     Section {
                         ForEach(group.areas) { item in
                             Label(item.title, systemImage: item.symbol)
+                                // Ink on the source list's own ground in every window state; white only
+                                // on the emphasised selection of an active window.
+                                .foregroundStyle(item == area && activeState != .inactive ? Theme.onAccent : Theme.ink)
                                 .badge(badge(for: item))
                                 .tag(item)
                         }
@@ -80,24 +85,9 @@ struct MainWindowView: View {
             }
             .listStyle(.sidebar)
             .scrollContentBackground(.hidden)
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                // Settings sits at the foot of the source list, apart from what Paddock runs.
-                Button { area = .settings } label: {
-                    Label(MainArea.settings.title, systemImage: MainArea.settings.symbol)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .foregroundStyle(area == .settings ? Theme.onAccent : Theme.ink)
-                        .background(RoundedRectangle(cornerRadius: 5).fill(area == .settings ? Theme.accent : Color.clear))
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .padding(.horizontal, 10)
-                .padding(.bottom, 10)
-                .accessibilityAddTraits(area == .settings ? .isSelected : [])
-            }
             .background(Theme.sidebar)
-            .navigationSplitViewColumnWidth(min: 190, ideal: 212, max: 260)
+            // No wider than leaves the widest area (Databases, 860) its room at the window's minimum width.
+            .navigationSplitViewColumnWidth(min: 190, ideal: 212, max: 220)
         } detail: {
             // Each area gets exactly the room beside the source list, as a window of its own would give it. A
             // table asks for more height than there is; left to choose, it pushes the area's top out of view.
@@ -433,6 +423,7 @@ struct RunningBar: View {
 private struct OverviewPanel<Detail: View>: View {
     static var rowLimit: Int { 8 }
 
+    @EnvironmentObject private var model: AppModel
     let title: String
     let noun: String
     let items: [OverviewItem]
@@ -458,22 +449,35 @@ private struct OverviewPanel<Detail: View>: View {
                 }
                 ForEach(Array(shown.enumerated()), id: \.element.id) { index, item in
                     if index > 0 { Rectangle().fill(Theme.line).frame(height: 1) }
-                    Button(action: action) {
-                        HStack(spacing: 8) {
-                            OverviewDot(state: item.state)
-                            Text(item.title).fontWeight(item.kind == .site ? .semibold : .regular)
-                                .lineLimit(1)
-                                .truncationMode(.middle)
-                                .layoutPriority(1)
-                            Spacer(minLength: 12)
-                            detail(item)
+                    HStack(spacing: 10) {
+                        Button(action: action) {
+                            HStack(spacing: 8) {
+                                OverviewDot(state: item.state)
+                                Text(item.title).fontWeight(item.kind == .site ? .semibold : .regular)
+                                    .lineLimit(1)
+                                    .truncationMode(.middle)
+                                    .layoutPriority(1)
+                                Spacer(minLength: 12)
+                                detail(item)
+                                if item.action == nil {
+                                    // The mark that a row goes somewhere.
+                                    Image(systemName: "chevron.right").font(.system(size: 9, weight: .semibold))
+                                        .foregroundStyle(Theme.lineStrong)
+                                }
+                            }
+                            .contentShape(Rectangle())
                         }
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 9)
-                        .contentShape(Rectangle())
+                        .buttonStyle(.plain)
+                        .help("Open \(title)")
+                        if let fix = item.action {
+                            // What a restart can put right is put right here.
+                            Button(fix.title) { Task { await model.perform(fix) } }
+                                .controlSize(.small)
+                                .disabled(model.isBusy(fix))
+                        }
                     }
-                    .buttonStyle(.plain)
-                    .help("Open \(title) to act on \(item.title)")
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 9)
                 }
                 if items.count > shown.count {
                     Rectangle().fill(Theme.line).frame(height: 1)
