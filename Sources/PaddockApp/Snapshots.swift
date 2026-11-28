@@ -20,7 +20,47 @@ enum Snapshots {
         let noMail = MailModel(client: SampleMail(), services: { [] })
         let noDatabases = DatabasesModel(browser: nil, services: { [] })
         let menuDatabases = databasesMenuModel()
+        let overview = overviewModel()
         let shots: [(String, AnyView, CGSize?)] = [
+            ("main-overview", AnyView(OverviewView(open: { _ in }).background(Theme.ground).foregroundStyle(Theme.ink)
+                .tint(Theme.accent).environmentObject(overview)), CGSize(width: 888, height: 676)),
+            ("main-overview-empty", AnyView(OverviewView(open: { _ in }).background(Theme.ground).foregroundStyle(Theme.ink)
+                .tint(Theme.accent).environmentObject(sampleModel(.stopped))), CGSize(width: 888, height: 676)),
+            ("main-devices", AnyView(DevicesView().background(Theme.ground).foregroundStyle(Theme.ink)
+                .tint(Theme.accent).environmentObject(overview)), CGSize(width: 888, height: 676)),
+            ("main-area-sites", AnyView(MainWindowView(area: .sites).environmentObject(overview).environmentObject(noMail)
+                .environmentObject(noDatabases).environmentObject(doctorModel(problems: false))
+                .environmentObject(logsModel(filter: "")).environmentObject(dumpsModel())), MainWindowView.size),
+            ("main-area-services", AnyView(MainWindowView(area: .services).environmentObject(overview).environmentObject(noMail)
+                .environmentObject(noDatabases).environmentObject(doctorModel(problems: false))
+                .environmentObject(logsModel(filter: "")).environmentObject(dumpsModel())), MainWindowView.size),
+            ("main-area-tasks", AnyView(MainWindowView(area: .tasks).environmentObject(overview).environmentObject(noMail)
+                .environmentObject(noDatabases).environmentObject(doctorModel(problems: false))
+                .environmentObject(logsModel(filter: "")).environmentObject(dumpsModel())), MainWindowView.size),
+            ("main-area-mail", AnyView(MainWindowView(area: .mail).environmentObject(overview).environmentObject(noMail)
+                .environmentObject(noDatabases).environmentObject(doctorModel(problems: false))
+                .environmentObject(logsModel(filter: "")).environmentObject(dumpsModel())), MainWindowView.size),
+            ("main-area-logs", AnyView(MainWindowView(area: .logs).environmentObject(overview).environmentObject(noMail)
+                .environmentObject(noDatabases).environmentObject(doctorModel(problems: false))
+                .environmentObject(logsModel(filter: "")).environmentObject(dumpsModel())), MainWindowView.size),
+            ("main-area-dumps", AnyView(MainWindowView(area: .dumps).environmentObject(overview).environmentObject(noMail)
+                .environmentObject(noDatabases).environmentObject(doctorModel(problems: false))
+                .environmentObject(logsModel(filter: "")).environmentObject(dumpsModel())), MainWindowView.size),
+            ("main-area-databases", AnyView(MainWindowView(area: .databases).environmentObject(overview).environmentObject(noMail)
+                .environmentObject(noDatabases).environmentObject(doctorModel(problems: false))
+                .environmentObject(logsModel(filter: "")).environmentObject(dumpsModel())), MainWindowView.size),
+            ("main-area-doctor", AnyView(MainWindowView(area: .doctor).environmentObject(overview).environmentObject(noMail)
+                .environmentObject(noDatabases).environmentObject(doctorModel(problems: false))
+                .environmentObject(logsModel(filter: "")).environmentObject(dumpsModel())), MainWindowView.size),
+            ("main-area-settings", AnyView(MainWindowView(area: .settings).environmentObject(overview).environmentObject(noMail)
+                .environmentObject(noDatabases).environmentObject(doctorModel(problems: false))
+                .environmentObject(logsModel(filter: "")).environmentObject(dumpsModel())), MainWindowView.size),
+            ("main-area-devices", AnyView(MainWindowView(area: .devices).environmentObject(overview).environmentObject(noMail)
+                .environmentObject(noDatabases).environmentObject(doctorModel(problems: false))
+                .environmentObject(logsModel(filter: "")).environmentObject(dumpsModel())), MainWindowView.size),
+            ("main-window", AnyView(MainWindowView().environmentObject(overview).environmentObject(noMail)
+                .environmentObject(noDatabases).environmentObject(doctorModel(problems: false))
+                .environmentObject(logsModel(filter: "")).environmentObject(dumpsModel())), MainWindowView.size),
             ("menu-running", AnyView(MenuContentView().environmentObject(running).environmentObject(noMail)
                 .environmentObject(menuDatabases)), nil),
             ("menu-blocked", AnyView(MenuContentView().environmentObject(sampleModel(.blocked))
@@ -235,6 +275,32 @@ enum Snapshots {
     }
 
     // MARK: Services and site tasks
+
+    /// Everything at once, for the Overview: three sites (one with a crashed task, one shared), five services
+    /// (one stopped), and sharing switched on.
+    private static func overviewModel() -> AppModel {
+        let shop = SiteTasksStatus(
+            approval: .approved,
+            tasks: [task("queue", "php artisan queue:work --tries=3", .crashed(reason: Messages.taskRestarting(status: 1))),
+                    task("scheduler", "php artisan schedule:work", .running(pid: 4188)),
+                    task("reverb", "php artisan reverb:start --host=127.0.0.1 --port=8080", .running(pid: 4190))],
+            pending: [], pendingHash: nil, notice: nil, routes: ["/app": 8080])
+        let sites = [
+            Site(name: "blog", path: "/Users/you/Paddock/blog", kind: .parked, secured: true, php: v85, pinned: false, lan: true),
+            Site(name: "shop", path: shopPath, kind: .parked, secured: true, php: v84, pinned: true, tasks: shop),
+            Site(name: "wiki", path: "/Users/you/Paddock/wiki", kind: .parked, secured: false, php: v85, pinned: false),
+        ]
+        let services = [
+            service("postgres-18", "PostgreSQL 18", kind: "postgres", state: .running, ports: ["main": 5432]),
+            service("redis", "Redis (Valkey)", kind: "redis", state: .running, ports: ["main": 6379]),
+            service("mail", "Mail", kind: "mail", state: .running, ports: ["smtp": 1025, "http": 8025]),
+            service("meilisearch-1-57", "Meilisearch 1.57", kind: "meilisearch", state: .running, ports: ["main": 7700]),
+            service("storage", "Object Storage (S3)", kind: "storage", state: .stopped, ports: ["main": 8333]),
+        ]
+        var status = runningStatus(sites: sites, services: services)
+        status.lan = LanStatus(enabled: true, running: true, port: 8899, address: "192.168.1.20")
+        return model(status)
+    }
 
     private static func runningStatus(sites: [Site], services: [ServiceStatus] = []) -> EngineStatus {
         EngineStatus(running: true, blockedBy: [], sites: sites, installedPHP: [v84, v85], defaultPHP: v85, processes: [:],

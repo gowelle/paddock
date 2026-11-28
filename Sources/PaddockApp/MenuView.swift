@@ -24,6 +24,12 @@ struct MenuBarLabel: View {
                 activateApp()
                 openWindow(id: LogsView.windowID)
             }
+            // Opening Paddock again (from Finder, Spotlight or the Dock) shows its window: this view is the
+            // one that is always alive, so it is the one that can open a scene.
+            .onReceive(NotificationCenter.default.publisher(for: MainWindowView.openRequest)) { _ in
+                activateApp()
+                openWindow(id: MainWindowView.windowID)
+            }
     }
 }
 
@@ -40,6 +46,11 @@ struct MenuContentView: View {
         VStack(alignment: .leading, spacing: 0) {
             StatusHeader()
             MenuDivider()
+
+            MenuRow("Open Paddock") {
+                activateApp()
+                openWindow(id: MainWindowView.windowID)
+            }
 
             SubmenuRow(title: "Sites", isEnabled: !model.sites.isEmpty) { siteItems }
             SubmenuRow(title: model.phpMenuTitle, isEnabled: !model.installedPHP.isEmpty) { phpItems }
@@ -253,13 +264,13 @@ private struct MenuRowStyle: ButtonStyle {
         var body: some View {
             let highlighted = isEnabled && (hovering || configuration.isPressed)
             configuration.label
-                .foregroundStyle(highlighted ? Theme.onHoney
+                .foregroundStyle(highlighted ? Theme.onAccent
                                  : isEnabled ? Theme.ink : Theme.inkMuted.opacity(0.6))
                 .padding(.horizontal, 7)
                 .padding(.vertical, 3)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(RoundedRectangle(cornerRadius: 4)
-                    .fill(highlighted ? Theme.honey : Color.clear))
+                    .fill(highlighted ? Theme.accent : Color.clear))
                 .contentShape(Rectangle())
                 .padding(.horizontal, 5)
                 .onHover { hovering = $0 }

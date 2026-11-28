@@ -20,7 +20,7 @@ struct LogsView: View {
         }
         .frame(minWidth: 760, minHeight: 420)
         .foregroundStyle(Theme.ink)
-        .tint(Theme.honeyText)
+        .tint(Theme.accentText)
         .background(Theme.ground)
         // The list of logs comes from the daemon's status, so both are read while the window shows.
         .background(VisibilityReporter { visible in
@@ -77,8 +77,8 @@ private struct LogListRow: View {
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .foregroundStyle(selected ? Theme.onHoney : Theme.ink)
-            .background(RoundedRectangle(cornerRadius: 4).fill(selected ? Theme.honey : Color.clear))
+            .foregroundStyle(selected ? Theme.onAccent : Theme.ink)
+            .background(RoundedRectangle(cornerRadius: 4).fill(selected ? Theme.accent : Color.clear))
             .contentShape(Rectangle())
             .padding(.horizontal, 5)
     }
@@ -167,7 +167,7 @@ private struct LogEntryRow: View {
                 }
                 Text(verbatim: entry.text)
                     .font(.system(.caption, design: .monospaced).weight(entry.isProblem ? .semibold : .regular))
-                    .foregroundStyle(entry.isWarning ? Theme.honeyText : Theme.ink)
+                    .foregroundStyle(entry.isWarning ? Theme.accentText : Theme.ink)
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }

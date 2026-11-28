@@ -6,7 +6,6 @@ import SwiftUI
 enum Entry {
     @MainActor static func main() {
         let arguments = CommandLine.arguments
-        Theme.registerFonts()
         if let index = arguments.firstIndex(of: "--snapshots") {
             let directory = arguments.count > index + 1 ? arguments[index + 1] : "dist/snapshots"
             exit(Snapshots.write(to: URL(fileURLWithPath: directory, isDirectory: true)) ? 0 : 1)
@@ -35,6 +34,17 @@ struct PaddockApp: App {
             MenuBarLabel(model: model, logs: logs)
         }
         .menuBarExtraStyle(.window)
+
+        Window("Paddock", id: MainWindowView.windowID) {
+            MainWindowView()
+                .environmentObject(model)
+                .environmentObject(mail)
+                .environmentObject(logs)
+                .environmentObject(dumps)
+                .environmentObject(databases)
+                .environmentObject(doctor)
+        }
+        .defaultSize(MainWindowView.size)
 
         Window("Mail", id: MailView.windowID) {
             MailView()
@@ -117,7 +127,7 @@ struct LicenseAcceptanceView: View {
         .padding(20)
         .frame(width: 640)
         .foregroundStyle(Theme.ink)
-        .tint(Theme.honeyText)
+        .tint(Theme.accentText)
         .background(Theme.ground)
     }
 }
@@ -238,6 +248,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         licenseWindow = window
         window.makeKeyAndOrderFront(nil)
         activateApp()
+    }
+
+    /// Paddock was opened while it already runs (Finder, Spotlight, the Dock): show its window.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        guard Self.isLicenseAccepted else {
+            showLicenseAcceptance()
+            return false
+        }
+        NotificationCenter.default.post(name: MainWindowView.openRequest, object: nil)
+        return false
     }
 
     func applicationWillTerminate(_ notification: Notification) {

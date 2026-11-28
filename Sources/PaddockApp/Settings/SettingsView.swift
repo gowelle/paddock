@@ -34,7 +34,7 @@ extension View {
     /// The design system's ground, ink and accent for a settings tab, in the window or a snapshot.
     func settingsTheme() -> some View {
         foregroundStyle(Theme.ink)
-            .tint(Theme.honeyText)
+            .tint(Theme.accentText)
             .background(Theme.ground)
     }
 }

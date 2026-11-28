@@ -46,7 +46,7 @@ struct DoctorView: View {
                         if report.isHealthy {
                             Text("Everything checks out.")
                                 .font(.callout)
-                                .foregroundStyle(Theme.pasture)
+                                .foregroundStyle(Theme.ok)
                         }
                     } else if doctor.isChecking {
                         Text("Checking…").foregroundStyle(Theme.inkMuted)
@@ -58,7 +58,7 @@ struct DoctorView: View {
         .padding(20)
         .frame(minWidth: 480, minHeight: 320)
         .foregroundStyle(Theme.ink)
-        .tint(Theme.honeyText)
+        .tint(Theme.accentText)
         .background(Theme.ground)
         .task {
             if doctor.report == nil { await doctor.check() }
@@ -96,7 +96,7 @@ private struct CheckRows: View {
                 if let fix = check.fix {
                     Text(fix)
                         .font(.system(.caption, design: .monospaced))
-                        .foregroundStyle(Theme.honeyText)
+                        .foregroundStyle(Theme.accentText)
                         .textSelection(.enabled)
                         .padding(.leading, 22)
                 }
@@ -125,7 +125,7 @@ private struct OutcomeSymbol: View {
 
     private var color: Color {
         switch outcome {
-        case .passed: return Theme.pasture
+        case .passed: return Theme.ok
         case .failed: return .red
         case .skipped: return Theme.inkMuted
         case .info: return .blue

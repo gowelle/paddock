@@ -2,35 +2,41 @@ import AppKit
 import PaddockCore
 import SwiftUI
 
+/// How a view inside the main window asks it to show another area. Nil outside the main window (the old
+/// Settings window), where the same view opens the matching window.
+private struct OpenAreaKey: EnvironmentKey {
+    static let defaultValue: ((MainArea) -> Void)? = nil
+}
+
+extension EnvironmentValues {
+    var openArea: ((MainArea) -> Void)? {
+        get { self[OpenAreaKey.self] }
+        set { self[OpenAreaKey.self] = newValue }
+    }
+}
+
+/// Every site: its state, whether it is secured, its PHP version, and what can be done with it. One
+/// visible action a row (Check), and the rest in the row's menu. Sharing lives in Devices; a shared
+/// site only says so here.
 struct SitesTab: View {
     @EnvironmentObject private var model: AppModel
     @ObservedObject private var doctor = AppDelegate.doctor
     @Environment(\.openWindow) private var openWindow
-    @SwiftUI.State private var sharingSite: Site?
+    @Environment(\.openArea) private var openArea
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                Toggle("Share sites on this network", isOn: Binding(
-                    get: { model.status?.lan?.enabled ?? false },
-                    set: { on in Task { await model.perform(.lan(enabled: on)) } }))
-                    .disabled(model.status == nil || isChangingSharing)
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text("Sites").font(Theme.heading(22))
+                Text(summary).foregroundStyle(Theme.inkMuted).lineLimit(1).truncationMode(.middle)
                 Spacer()
-                if let url = model.lanURL {
-                    Button("Copy Device Setup Link") { model.copyLANLink(url) }
-                        .buttonStyle(.link)
+                if let folder = model.sitesFolder {
+                    Button("Open Sites Folder") { NSWorkspace.shared.open(folder) }
                 }
-            }
-            if let lan = model.status?.lan, lan.enabled {
-                Caption(Messages.lanSummary(lan)
-                        + " A device set up there opens the ticked sites at their usual addresses; services and databases stay private.")
             }
 
             Table(model.sites) {
-                TableColumn("Site") { site in
-                    Link(site.host, destination: URL(string: site.url) ?? URL(fileURLWithPath: site.path))
-                        .foregroundStyle(Theme.honeyText)
-                }
+                TableColumn("Site") { site in siteCell(site) }
                 TableColumn("Secure") { site in
                     Toggle("", isOn: Binding(
                         get: { site.secured },
@@ -39,32 +45,18 @@ struct SitesTab: View {
                         }))
                         .labelsHidden()
                         .toggleStyle(.checkbox)
-                        .tint(Theme.pasture)
+                        .tint(Theme.ok)
                         .disabled(model.isBusy(.secure(site: site.name)) || model.isBusy(.unsecure(site: site.name)))
+                        .help(site.secured ? "Served over HTTPS" : "Serve \(site.host) over HTTPS")
+                        .accessibilityLabel(Text("Serve \(site.host) over HTTPS"))
                 }
                 .width(60)
-                TableColumn("Network") { site in networkCell(site) }
-                    .width(80)
                 TableColumn("PHP") { site in phpPicker(site) }
-                    .width(140)
-                TableColumn("Check") { site in
-                    Button("Check") {
-                        doctor.target = site.name
-                        openWindow(id: DoctorView.windowID)
-                        Task { await doctor.check() }
-                    }
-                    .buttonStyle(.link)
-                }
-                .width(60)
+                    .width(150)
+                TableColumn("") { site in actions(site) }
+                    .width(118)
             }
             .tableSurface()
-            .popover(item: $sharingSite) { site in
-                LANSharePopover(host: site.host,
-                                url: model.lanURL(for: site) ?? "",
-                                onCopy: {
-                                    if let url = model.lanURL(for: site) { model.copyLANLink(url) }
-                                })
-            }
 
             if model.sites.isEmpty {
                 TableCaption("No sites yet. Put a project folder in your sites folder and it appears here.")
@@ -77,32 +69,96 @@ struct SitesTab: View {
         .padding(20)
     }
 
-    private var isChangingSharing: Bool {
-        model.isBusy(.lan(enabled: true)) || model.isBusy(.lan(enabled: false))
+    /// `3 sites in ~/Paddock`, or what there is to say when there are none.
+    private var summary: String {
+        let count = model.sites.count
+        let sites = "\(count) site\(count == 1 ? "" : "s")"
+        guard let folder = model.sitesFolder else { return sites }
+        return "\(sites) · \((folder.path as NSString).abbreviatingWithTildeInPath)"
     }
 
-    /// A checkbox shares the site, and a QR button appears once it is shared and sharing is on.
-    private func networkCell(_ site: Site) -> some View {
-        HStack(spacing: 2) {
-            Toggle("", isOn: Binding(
-                get: { site.lan },
-                set: { on in Task { await model.perform(.lanSite(site: site.name, enabled: on)) } }))
-                .labelsHidden()
-                .toggleStyle(.checkbox)
-                .tint(Theme.pasture)
-                .disabled(model.isBusy(.lanSite(site: site.name, enabled: true))
-                          || model.isBusy(.lanSite(site: site.name, enabled: false)))
-                .help("Share \(site.host) with devices on this network")
-                .accessibilityLabel(Text("Share \(site.host) with devices on this network"))
-            if site.lan, model.lanURL(for: site) != nil {
-                Button { sharingSite = site } label: {
-                    Image(systemName: "qrcode")
+    private var sharingOn: Bool { model.status?.lan?.enabled == true }
+
+    /// The dot, the address as a link that opens it, and a quiet tag when a device can open it too.
+    private func siteCell(_ site: Site) -> some View {
+        HStack(spacing: 8) {
+            StatusDot(state: dotState(site)).frame(width: 14, height: 14)
+            Link(site.host, destination: URL(string: site.url) ?? URL(fileURLWithPath: site.path))
+                .foregroundStyle(Theme.accentText)
+                .lineLimit(1)
+                .help("Open \(site.url)")
+            if let problem = problem(site) {
+                Text(problem).foregroundStyle(Theme.badText).lineLimit(1)
+            }
+            if site.lan && sharingOn {
+                Button { openArea?(.devices) } label: {
+                    Text("Shared")
+                        .font(.caption)
+                        .foregroundStyle(Theme.inkMuted)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 1.5)
+                        .overlay(Capsule().stroke(Theme.lineStrong))
                 }
-                .buttonStyle(.borderless)
-                .help("Show a QR code to open \(site.host) on another device")
-                .accessibilityLabel(Text("Show a QR code to open \(site.host) on another device"))
+                .buttonStyle(.plain)
+                .disabled(openArea == nil)
+                .help("Devices on this network can open \(site.host). Manage sharing in Devices.")
             }
         }
+    }
+
+    private func dotState(_ site: Site) -> StatusDot.State {
+        if problem(site) != nil { return .blocked }
+        return model.isServing ? .running : .stopped
+    }
+
+    /// What is wrong with the site, as the Overview says it: `queue crashed`.
+    private func problem(_ site: Site) -> String? {
+        model.overviewSites.first { $0.title == site.host && $0.state == .broken }?.detail
+    }
+
+    /// Check, the one thing done often enough to show, and a menu for the rest.
+    private func actions(_ site: Site) -> some View {
+        HStack(spacing: 6) {
+            // Bordered by name: inside a table cell a plain button draws as bare text.
+            Button("Check") { check(site) }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .help("Walk the path to \(site.host) and say what is wrong")
+            Menu {
+                Button("Open in Browser") {
+                    if let url = URL(string: site.url) { NSWorkspace.shared.open(url) }
+                }
+                Button("Copy Address") { model.copyLANLink(site.url) }
+                Button("Show in Finder") {
+                    NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: site.path)])
+                }
+                Divider()
+                Toggle("Share on This Network", isOn: Binding(
+                    get: { site.lan },
+                    set: { on in Task { await model.perform(.lanSite(site: site.name, enabled: on)) } }))
+                if openArea != nil {
+                    Button("Device Setup…") { openArea?(.devices) }
+                }
+            } label: {
+                Image(systemName: "ellipsis.circle")
+            }
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .help("More for \(site.host)")
+            .accessibilityLabel(Text("More for \(site.host)"))
+        }
+    }
+
+    /// In the main window Doctor is an area; elsewhere it is its own window.
+    private func check(_ site: Site) {
+        doctor.target = site.name
+        if let openArea {
+            openArea(.doctor)
+        } else {
+            openWindow(id: DoctorView.windowID)
+        }
+        Task { await doctor.check() }
     }
 
     /// `Default (<v>)` follows the default PHP; a version pins the site to it.
@@ -121,5 +177,6 @@ struct SitesTab: View {
             }
         }
         .labelsHidden()
+        .accessibilityLabel(Text("PHP version for \(site.host)"))
     }
 }

@@ -59,7 +59,7 @@ struct PHPTab: View {
     @ViewBuilder
     private func stateText(_ version: PHPVersion) -> some View {
         if version == model.defaultPHP {
-            Text("Default").foregroundStyle(Theme.honeyText)
+            Text("Default").foregroundStyle(Theme.accentText)
         } else if model.installedPHP.contains(version) {
             Text("Installed").foregroundStyle(Theme.inkMuted)
         } else {
@@ -76,7 +76,7 @@ struct PHPTab: View {
                 set: { on in Task { await model.perform(.xdebug(version: version, enabled: on)) } }))
                 .labelsHidden()
                 .toggleStyle(.checkbox)
-                .tint(Theme.pasture)
+                .tint(Theme.ok)
                 .disabled(model.isSwitchingXdebug(version))
                 .help("Load Xdebug for PHP \(version.description)")
         }
