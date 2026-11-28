@@ -38,8 +38,8 @@ struct AboutView: View {
             LongText(text: text)
         }
         .background(Theme.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.line))
+        .clipShape(RoundedRectangle(cornerRadius: Theme.panelRadius))
+        .overlay(RoundedRectangle(cornerRadius: Theme.panelRadius).stroke(Theme.line))
     }
 
     static let license = loadLicense()

@@ -20,9 +20,9 @@ struct MenuBarLabel: View {
                 }
             }
             .accessibilityLabel(Text(model.crashCount > 0 ? "Paddock: \(model.crashCount) crashed" : "Paddock"))
+            // A notification's Open Log chose a log: show it in the window's Logs area.
             .onChange(of: logs.openRequests) { _ in
-                activateApp()
-                openWindow(id: LogsView.windowID)
+                MainRouter.shared.open(.logs)
             }
             // Opening Paddock again (from Finder, Spotlight or the Dock) shows its window: this view is the
             // one that is always alive, so it is the one that can open a scene.
@@ -47,47 +47,15 @@ struct MenuContentView: View {
             StatusHeader()
             MenuDivider()
 
-            MenuRow("Open Paddock") {
-                activateApp()
-                openWindow(id: MainWindowView.windowID)
-            }
-
+            MenuRow("Open Paddock") { MainRouter.shared.open(.overview) }
             SubmenuRow(title: "Sites", isEnabled: !model.sites.isEmpty) { siteItems }
             SubmenuRow(title: model.phpMenuTitle, isEnabled: !model.installedPHP.isEmpty) { phpItems }
+            // Mail earns a row of its own only while there is something new to read.
             if mail.isAdded {
-                MenuRow(mail.menuTitle) {
-                    activateApp()
-                    openWindow(id: MailView.windowID)
-                }
-            }
-            if databases.isAdded {
-                MenuRow("Databases") {
-                    activateApp()
-                    openWindow(id: DatabasesView.windowID)
-                }
+                MenuRow(mail.menuTitle) { MainRouter.shared.open(.mail) }
             }
             MenuDivider()
 
-            MenuRow("Check a Site…") {
-                activateApp()
-                doctor.target = nil
-                openWindow(id: DoctorView.windowID)
-                Task { await doctor.check() }
-            }
-            MenuRow("Logs") {
-                activateApp()
-                openWindow(id: LogsView.windowID)
-            }
-            MenuRow("Dumps") {
-                activateApp()
-                openWindow(id: DumpsView.windowID)
-            }
-            MenuRow("Open Sites Folder", isEnabled: model.sitesFolder != nil) {
-                if let folder = model.sitesFolder { NSWorkspace.shared.open(folder) }
-            }
-            if let url = model.lanURL {
-                MenuRow("Copy Device Setup Link") { model.copyLANLink(url) }
-            }
             if model.isRunning {
                 MenuRow("Stop", isEnabled: !model.isBusy(.stop)) { Task { await model.stop() } }
             } else {
@@ -101,9 +69,9 @@ struct MenuContentView: View {
                     }
                 }
             }
+            MenuRow("Settings…") { MainRouter.shared.open(.settings) }
             MenuDivider()
 
-            SettingsRow()
             MenuRow("About Paddock") {
                 activateApp()
                 openWindow(id: AboutView.windowID)
@@ -111,7 +79,6 @@ struct MenuContentView: View {
             if updates.isAvailable {
                 MenuRow("Check for Updates…", isEnabled: updates.canCheck) { updates.check() }
             }
-            MenuDivider()
             MenuRow("Quit") { NSApp.terminate(nil) }
 
             if let error = model.lastError {
@@ -196,22 +163,6 @@ private struct StatusHeader: View {
     private var dotState: StatusDot.State {
         if model.isServing { return .running }
         return model.isBlocked ? .blocked : .stopped
-    }
-}
-
-/// `Settings…`: SettingsLink on macOS 14 and later, the settings action on macOS 13.
-private struct SettingsRow: View {
-    var body: some View {
-        if #available(macOS 14, *) {
-            SettingsLink { MenuRowLabel(title: "Settings…") }
-                .buttonStyle(MenuRowStyle())
-                .simultaneousGesture(TapGesture().onEnded { activateApp() })
-        } else {
-            MenuRow("Settings…") {
-                activateApp()
-                NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
-            }
-        }
     }
 }
 

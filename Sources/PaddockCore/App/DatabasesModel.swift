@@ -125,7 +125,7 @@ public final class DatabasesModel: ObservableObject {
     /// What to say in place of the rows when there are none to show; nil while a table's rows are on show.
     public var detailText: String? {
         if services.isEmpty {
-            return "No database service is added. Add PostgreSQL or MySQL in Settings\u{2026} \u{2192} Services."
+            return "No database service is added. Add PostgreSQL or MySQL in Services."
         }
         guard let service = selectedService else { return "Choose a database service." }
         guard service.isRunning else { return DatabaseError.notRunning(service.name).description }

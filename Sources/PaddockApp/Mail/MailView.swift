@@ -4,7 +4,6 @@ import SwiftUI
 
 /// The Mail window: the mail the mail service caught, and the one being read. Plain; `MailModel` holds the logic.
 struct MailView: View {
-    static let windowID = "mail"
 
     @EnvironmentObject private var mail: MailModel
     @EnvironmentObject private var model: AppModel

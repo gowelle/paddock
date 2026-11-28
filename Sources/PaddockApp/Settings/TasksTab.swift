@@ -6,8 +6,16 @@ import SwiftUI
 struct TasksTab: View {
     @EnvironmentObject private var model: AppModel
 
+    /// `2 of 3 running`, or what tasks are when there are none.
+    private var summary: String {
+        let tasks = model.overviewTasks
+        guard !tasks.isEmpty else { return "Commands a site keeps running, from its paddock.json" }
+        return "\(tasks.filter { $0.state == .running }.count) of \(tasks.count) running"
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
+            AreaHeader("Tasks", summary: summary)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(model.taskSites) { section in

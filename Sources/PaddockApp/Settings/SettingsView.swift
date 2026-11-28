@@ -1,32 +1,8 @@
 import PaddockCore
 import SwiftUI
 
-/// The settings window: three tabs, nothing else.
-struct SettingsView: View {
-    @EnvironmentObject private var model: AppModel
-    @EnvironmentObject private var logs: LogsModel
-    @Environment(\.openWindow) private var openWindow
-
-    var body: some View {
-        TabView {
-            GeneralTab().tabItem { Label("General", systemImage: "gearshape") }
-            PHPTab().tabItem { Label("PHP", systemImage: "chevron.left.forwardslash.chevron.right") }
-            SitesTab().tabItem { Label("Sites", systemImage: "globe") }
-            ServicesTab().tabItem { Label("Services", systemImage: "shippingbox") }
-            TasksTab().tabItem { Label("Tasks", systemImage: "terminal") }
-        }
-        .frame(width: SettingsView.size.width, height: SettingsView.size.height)
-        .settingsTheme()
-        // A tab's Open Log chose a log: bring the Logs window forward to show it.
-        .onChange(of: logs.openRequests) { _ in
-            activateApp()
-            openWindow(id: LogsView.windowID)
-        }
-        .background(VisibilityReporter { visible in
-            visible ? model.beginWatching() : model.endWatching()
-        })
-    }
-
+/// The size the old Settings window had; the snapshot tool still renders a tab alone at it.
+enum SettingsView {
     static let size = CGSize(width: 540, height: 420)
 }
 
@@ -45,8 +21,8 @@ extension View {
         plainRows()
             .scrollContentBackground(.hidden)
             .background(Theme.surface)
-            .clipShape(RoundedRectangle(cornerRadius: 10))
-            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.line))
+            .clipShape(RoundedRectangle(cornerRadius: Theme.panelRadius))
+            .overlay(RoundedRectangle(cornerRadius: Theme.panelRadius).stroke(Theme.line))
     }
 }
 
@@ -90,5 +66,36 @@ struct SettingsFooter: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 12)
         }
+    }
+}
+
+/// The top of every area of the main window: its name, one line about what is in it, and its own
+/// controls at the trailing edge. One shape everywhere, so the window reads as one thing.
+struct AreaHeader<Trailing: View>: View {
+    let title: String
+    var summary: String?
+    @ViewBuilder var trailing: () -> Trailing
+
+    init(_ title: String, summary: String? = nil, @ViewBuilder trailing: @escaping () -> Trailing) {
+        self.title = title
+        self.summary = summary
+        self.trailing = trailing
+    }
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(title).font(Theme.heading(22))
+            if let summary {
+                Text(summary).foregroundStyle(Theme.inkMuted).lineLimit(1).truncationMode(.middle)
+            }
+            Spacer(minLength: 12)
+            trailing()
+        }
+    }
+}
+
+extension AreaHeader where Trailing == EmptyView {
+    init(_ title: String, summary: String? = nil) {
+        self.init(title, summary: summary) { EmptyView() }
     }
 }

@@ -46,45 +46,7 @@ struct PaddockApp: App {
         }
         .defaultSize(MainWindowView.size)
 
-        Window("Mail", id: MailView.windowID) {
-            MailView()
-                .environmentObject(model)
-                .environmentObject(mail)
-        }
-        .defaultSize(MailView.size)
-
-        Window("Databases", id: DatabasesView.windowID) {
-            DatabasesView()
-                .environmentObject(model)
-                .environmentObject(databases)
-        }
-        .defaultSize(DatabasesView.size)
-
-        Window("Doctor", id: DoctorView.windowID) {
-            DoctorView()
-                .environmentObject(doctor)
-        }
-        .defaultSize(DoctorView.size)
-
-        Window("Logs", id: LogsView.windowID) {
-            LogsView()
-                .environmentObject(model)
-                .environmentObject(logs)
-        }
-        .defaultSize(LogsView.size)
-
-        Window("Dumps", id: DumpsView.windowID) {
-            DumpsView()
-                .environmentObject(dumps)
-        }
-        .defaultSize(DumpsView.size)
-
-        Settings {
-            SettingsView()
-                .environmentObject(model)
-                .environmentObject(logs)
-        }
-
+        // One window holds every area: there are no Mail, Logs, Dumps, Databases, Doctor or Settings windows.
         Window("About Paddock", id: AboutView.windowID) {
             AboutView()
         }
@@ -111,8 +73,8 @@ struct LicenseAcceptanceView: View {
             }
             .frame(height: 380)
             .background(Theme.surface)
-            .clipShape(RoundedRectangle(cornerRadius: 10))
-            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.line))
+            .clipShape(RoundedRectangle(cornerRadius: Theme.panelRadius))
+            .overlay(RoundedRectangle(cornerRadius: Theme.panelRadius).stroke(Theme.line))
             HStack {
                 Spacer()
                 Button("Decline") {

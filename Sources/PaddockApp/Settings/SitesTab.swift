@@ -21,15 +21,11 @@ extension EnvironmentValues {
 struct SitesTab: View {
     @EnvironmentObject private var model: AppModel
     @ObservedObject private var doctor = AppDelegate.doctor
-    @Environment(\.openWindow) private var openWindow
     @Environment(\.openArea) private var openArea
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text("Sites").font(Theme.heading(22))
-                Text(summary).foregroundStyle(Theme.inkMuted).lineLimit(1).truncationMode(.middle)
-                Spacer()
+            AreaHeader("Sites", summary: summary) {
                 if let folder = model.sitesFolder {
                     Button("Open Sites Folder") { NSWorkspace.shared.open(folder) }
                 }
@@ -153,11 +149,7 @@ struct SitesTab: View {
     /// In the main window Doctor is an area; elsewhere it is its own window.
     private func check(_ site: Site) {
         doctor.target = site.name
-        if let openArea {
-            openArea(.doctor)
-        } else {
-            openWindow(id: DoctorView.windowID)
-        }
+        MainRouter.shared.open(.doctor)
         Task { await doctor.check() }
     }
 

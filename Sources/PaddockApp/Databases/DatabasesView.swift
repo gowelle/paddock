@@ -5,7 +5,6 @@ import SwiftUI
 /// The Databases window: services, databases and tables on the left; the chosen table's rows above the SQL
 /// console. Plain; `DatabasesModel` holds the logic, and every read is read-only.
 struct DatabasesView: View {
-    static let windowID = "databases"
     static let size = CGSize(width: 1060, height: 680)
 
     @EnvironmentObject private var databases: DatabasesModel
@@ -79,7 +78,7 @@ private struct DatabaseSidebar: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     if databases.services.isEmpty {
-                        Caption("No database service is added. Add PostgreSQL or MySQL in Settings\u{2026} \u{2192} Services.")
+                        Caption("No database service is added. Add PostgreSQL or MySQL in Services.")
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(14)
                     } else {

@@ -11,12 +11,16 @@ struct ServicesTab: View {
     @SwiftUI.State private var envFor: String?
     @SwiftUI.State private var envSite: String?
 
+    /// `4 of 5 running`, or nothing to say yet.
+    private var summary: String? {
+        let services = model.overviewServices
+        guard !services.isEmpty else { return nil }
+        return "\(services.filter { $0.state == .running }.count) of \(services.count) running"
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Spacer()
-                addMenu
-            }
+            AreaHeader("Services", summary: summary) { addMenu }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(model.catalog.filter(\.isAdding)) { entry in
@@ -76,7 +80,7 @@ struct ServicesTab: View {
     }
 
     private var addMenu: some View {
-        Menu("Add Service…") {
+        Menu {
             ForEach(model.catalog) { entry in
                 Button {
                     Task { await model.addService(kind: entry.kind, version: entry.version) }
@@ -89,7 +93,12 @@ struct ServicesTab: View {
             if model.catalog.isEmpty {
                 Text("No services available")
             }
+        } label: {
+            Label("Add Service", systemImage: "plus").labelStyle(.titleAndIcon)
         }
+        .menuStyle(.button)
+        .buttonStyle(.bordered)
+        .tint(Theme.ink)
         .fixedSize()
     }
 
@@ -155,7 +164,6 @@ struct ServicesTab: View {
 /// One service: name, state and ports, its notes, and its actions.
 struct ServiceRowView: View {
     @EnvironmentObject private var model: AppModel
-    @Environment(\.openWindow) private var openWindow
     let row: ServiceRow
     let createDatabase: () -> Void
     let writeEnv: () -> Void
@@ -164,7 +172,7 @@ struct ServiceRowView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
                 Text(verbatim: row.name).fontWeight(.semibold)
-                Text(verbatim: row.stateText).foregroundStyle(Theme.inkMuted)
+                Text(verbatim: row.stateText).foregroundStyle(row.canStop ? Theme.inkMuted : Theme.ink)
                 Spacer()
                 Text(verbatim: row.portText).foregroundStyle(Theme.inkMuted)
             }
@@ -197,8 +205,7 @@ struct ServiceRowView: View {
                     if row.canOpen {
                         Button("Open") {
                             if row.opensMailWindow {
-                                activateApp()
-                                openWindow(id: MailView.windowID)
+                                MainRouter.shared.open(.mail)
                             } else {
                                 model.openService(row.id)
                             }
@@ -211,6 +218,10 @@ struct ServiceRowView: View {
                     if row.canCreateDatabase {
                         Button("Create Database…", action: createDatabase)
                     }
+                    // Removing is rare and final: it sits last, apart from the everyday actions.
+                    Divider()
+                    Button("Remove (Keep Data)") { Task { await model.removeService(row.id, deleteData: false) } }
+                    Button("Remove and Delete Data…") { model.askToRemoveAndDeleteData(row.id) }
                 } label: {
                     Image(systemName: "ellipsis")
                 }
@@ -219,11 +230,6 @@ struct ServiceRowView: View {
                 .help("More actions for \(row.name)")
                 .accessibilityLabel(Text("More actions for \(row.name)"))
                 Spacer()
-                Menu("Remove") {
-                    Button("Remove (Keep Data)") { Task { await model.removeService(row.id, deleteData: false) } }
-                    Button("Remove and Delete Data…") { model.askToRemoveAndDeleteData(row.id) }
-                }
-                .fixedSize()
             }
             .buttonStyle(.bordered)
             .controlSize(.small)

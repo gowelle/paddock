@@ -4,26 +4,36 @@ import SwiftUI
 
 /// The Doctor window: a site picker, "Check again", and the last report as a checklist with fixes.
 struct DoctorView: View {
-    static let windowID = "doctor"
     static let size = CGSize(width: 560, height: 620)
 
     @EnvironmentObject private var doctor: DoctorModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
+            AreaHeader("Doctor", summary: "Walks the path to a site and names what is wrong")
             HStack(spacing: 10) {
-                Picker("Site", selection: Binding(
-                    get: { doctor.target },
-                    set: { name in
-                        doctor.target = name
-                        Task { await doctor.check() }
-                    })) {
-                        Text("All sites").tag(String?.none)
-                        ForEach(doctor.sites) { site in
-                            Text(site.host).tag(Optional(site.name))
+                Menu {
+                    Picker("Site", selection: Binding(
+                        get: { doctor.target },
+                        set: { name in
+                            doctor.target = name
+                            Task { await doctor.check() }
+                        })) {
+                            Text("All sites").tag(String?.none)
+                            ForEach(doctor.sites) { site in
+                                Text(site.host).tag(Optional(site.name))
+                            }
                         }
-                    }
-                    .fixedSize()
+                        .pickerStyle(.inline)
+                        .labelsHidden()
+                } label: {
+                    Text(doctor.sites.first { $0.name == doctor.target }?.host ?? "All sites")
+                }
+                .menuStyle(.button)
+                .buttonStyle(.bordered)
+                .tint(Theme.ink)
+                .fixedSize()
+                .accessibilityLabel(Text("Site to check"))
                 Button("Check again") { Task { await doctor.check() } }
                     .disabled(doctor.isChecking)
                 if doctor.isChecking { ProgressView().controlSize(.small) }
@@ -52,8 +62,10 @@ struct DoctorView: View {
                         Text("Checking…").foregroundStyle(Theme.inkMuted)
                     }
                 }
+                .padding(14)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .tableSurface()
         }
         .padding(20)
         .frame(minWidth: 480, minHeight: 320)

@@ -43,7 +43,7 @@ public enum DatabaseError: Error, Equatable, CustomStringConvertible {
         case .noService:
             return "No PostgreSQL or MySQL service is added. Add one with: paddock service add postgres"
         case .notRunning(let name):
-            return "\(name) isn't running. Start it in Settings\u{2026} \u{2192} Services, or run: paddock service start \(name)"
+            return "\(name) isn't running. Start it in Services, or run: paddock service start \(name)"
         case .noPHP:
             return MultiCall.noPHPMessage
         case .invalidDatabaseName(let name):

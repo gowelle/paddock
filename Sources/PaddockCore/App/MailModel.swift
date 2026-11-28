@@ -97,9 +97,9 @@ public final class MailModel: ObservableObject {
     public var emptyListText: String? {
         switch endpoint {
         case .notAdded:
-            return "Mail isn't added yet. Add it in Settings\u{2026} \u{2192} Services, or run: paddock service add mail"
+            return "Mail isn't added yet. Add it in Services, or run: paddock service add mail"
         case .notRunning:
-            return "Mail isn't running. Start it in Settings\u{2026} \u{2192} Services."
+            return "Mail isn't running. Start it in Services."
         case .running(_, let smtpPort):
             guard messages.isEmpty else { return nil }
             if let search { return "No mail matches \u{201C}\(search)\u{201D}." }

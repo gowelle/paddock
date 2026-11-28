@@ -37,6 +37,9 @@ enum Theme {
     /// Stopped by choice: the grey lozenge.
     static let idle = dynamic(light: 0x6B7480, dark: 0x5F6876)
 
+    /// The corner of every panel and table: slight, as a hairline box wants.
+    static let panelRadius: CGFloat = 4
+
     // MARK: - Type
 
     /// A heading. Graphite has no display face: headings are the system font, bold, at the size asked for.
