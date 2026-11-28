@@ -193,7 +193,7 @@ struct ServiceDetailView: View {
 
                 DetailSection("Connect") {
                     ForEach(row.ports) { port in
-                        DetailField(port.name) {
+                        DetailField(row.ports.count == 1 ? "Address" : port.name.uppercased()) {
                             Text(verbatim: port.address)
                                 .font(.system(size: 12, design: .monospaced))
                                 .textSelection(.enabled)
@@ -211,15 +211,29 @@ struct ServiceDetailView: View {
                         }
                     }
                     DetailField("Data folder") {
-                        Text(verbatim: row.dataFolder)
+                        Text(verbatim: GeneralTab.abbreviated(row.dataURL.path))
                             .lineLimit(1)
                             .truncationMode(.middle)
                             .textSelection(.enabled)
                         Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([row.dataURL]) }
                             .buttonStyle(.link)
+                            .foregroundStyle(Theme.accentText)
                     }
                     DetailField("Starts with Paddock") {
                         Text(row.startsWithPaddock ? "Yes" : "No, start it here when you need it")
+                    }
+                }
+
+                if row.canCreateDatabase {
+                    DetailSection("Databases") {
+                        HStack(spacing: 10) {
+                            Button("Create Database…", action: createDatabase)
+                                .buttonStyle(.bordered)
+                                .controlSize(.small)
+                            Button("Browse in Databases") { MainRouter.shared.open(.databases) }
+                                .buttonStyle(.link)
+                                .foregroundStyle(Theme.accentText)
+                        }
                     }
                 }
 
@@ -277,22 +291,18 @@ struct ServiceDetailView: View {
                     }
                     .help("Download \(row.name) \(version) and switch to it")
                 }
-                Menu {
-                    if row.canOpen {
-                        Button("Open") {
-                            if row.opensMailWindow {
-                                MainRouter.shared.open(.mail)
-                            } else {
-                                model.openService(row.id)
-                            }
+                if row.canOpen {
+                    Button("Open") {
+                        if row.opensMailWindow {
+                            MainRouter.shared.open(.mail)
+                        } else {
+                            model.openService(row.id)
                         }
                     }
-                    Button("Open Log") { model.openServiceLog(row.id) }
-                    if row.canCreateDatabase {
-                        Button("Create Database…", action: createDatabase)
-                    }
-                    // Removing is rare and final: it sits last, apart from the everyday actions.
-                    Divider()
+                }
+                Button("Open Log") { model.openServiceLog(row.id) }
+                // Removing is rare and final: it is all this menu holds.
+                Menu {
                     Button("Remove (Keep Data)") { Task { await model.removeService(row.id, deleteData: false) } }
                     Button("Remove and Delete Data…") { model.askToRemoveAndDeleteData(row.id) }
                 } label: {

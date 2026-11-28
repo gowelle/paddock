@@ -80,7 +80,7 @@ struct SiteTasksView: View {
                             .disabled(model.isBusy(.tasksInit(site: section.site)))
                     }
                     if section.canRevoke {
-                        Button("Turn Off") { Task { await model.revokeTasks(site: section.site) } }
+                        Button("Turn Off Tasks") { Task { await model.revokeTasks(site: section.site) } }
                             .disabled(model.isBusy(.tasksRevoke(site: section.site)))
                             .help("Stop this site's tasks and withdraw your approval of its paddock.json")
                     }
@@ -144,17 +144,20 @@ struct TaskRowView: View {
             HStack(alignment: .center, spacing: 8) {
                 StatusDot(state: task.health.dot).frame(width: 14, height: 14)
                 Text(verbatim: task.name).fontWeight(.semibold)
-                Text(verbatim: task.stateText)
-                    .foregroundStyle(task.health == .broken ? Theme.badText : Theme.inkMuted)
-                    .lineLimit(2)
                 Spacer(minLength: 8)
                 HStack(spacing: 6) {
-                    if task.canStart {
-                        Button("Start") { Task { await model.startTask(site: task.site, task: task.name) } }
-                    }
-                    if task.canStop {
+                    // A crashed task can be both started and stopped; what it wants is one clear way back.
+                    if task.health == .broken && task.canStop {
+                        Button("Restart Now") { Task { await model.restartTask(site: task.site, task: task.name) } }
                         Button("Stop") { Task { await model.stopTask(site: task.site, task: task.name) } }
-                        Button("Restart") { Task { await model.restartTask(site: task.site, task: task.name) } }
+                    } else {
+                        if task.canStart {
+                            Button("Start") { Task { await model.startTask(site: task.site, task: task.name) } }
+                        }
+                        if task.canStop {
+                            Button("Stop") { Task { await model.stopTask(site: task.site, task: task.name) } }
+                            Button("Restart") { Task { await model.restartTask(site: task.site, task: task.name) } }
+                        }
                     }
                     // Nothing has run (or been logged) before the file is approved.
                     if task.canStart || task.canStop {
@@ -165,6 +168,10 @@ struct TaskRowView: View {
                 .controlSize(.small)
                 .disabled(isBusy)
             }
+            // The state has its own line: a crash says why, and that takes room.
+            Text(verbatim: task.stateText)
+                .foregroundStyle(task.health == .broken ? Theme.badText : Theme.inkMuted)
+                .fixedSize(horizontal: false, vertical: true)
             CodeBlock(lines: [task.command])
             HStack(spacing: 14) {
                 Label(task.restartsOnChange ? "Restarts when code changes" : "Keeps running until stopped",

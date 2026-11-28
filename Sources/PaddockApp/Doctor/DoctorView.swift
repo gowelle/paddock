@@ -58,7 +58,7 @@ struct DoctorView: View {
                         if report.isHealthy {
                             Text("Everything checks out.")
                                 .font(.callout)
-                                .foregroundStyle(Theme.ok)
+                                .foregroundStyle(Theme.okMark)
                         }
                     } else if doctor.isChecking {
                         Text("Checking…").foregroundStyle(Theme.inkMuted)
