@@ -52,6 +52,25 @@ enum MainArea: String, CaseIterable, Identifiable {
     ]
 }
 
+/// Which area the main window shows, and the one way anything in the app asks for it: the menu, a
+/// notification's button, a link in another area. There are no other windows to open.
+@MainActor
+final class MainRouter: ObservableObject {
+    static let shared = MainRouter()
+
+    @Published var area: MainArea
+
+    init(area: MainArea = .overview) {
+        self.area = area
+    }
+
+    /// Shows `area`, bringing the window forward (opening it when it is closed).
+    func open(_ area: MainArea) {
+        self.area = area
+        NotificationCenter.default.post(name: MainWindowView.openRequest, object: nil)
+    }
+}
+
 /// Paddock's one window: a source list of every area, and the chosen area beside it.
 struct MainWindowView: View {
     static let windowID = "main"
@@ -62,11 +81,22 @@ struct MainWindowView: View {
 
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var doctor: DoctorModel
-    @SwiftUI.State var area: MainArea = .overview
+    @ObservedObject private var router: MainRouter
+    @EnvironmentObject private var dumps: DumpsModel
+    @EnvironmentObject private var mail: MailModel
+    /// How many dumps had arrived when Dumps was last in front.
+    @SwiftUI.State private var seenDumps = 0
+
+    /// The app's window follows the shared router; a snapshot names the area it wants.
+    init(area: MainArea? = nil) {
+        router = area.map { MainRouter(area: $0) } ?? .shared
+    }
+
+    private var area: MainArea { router.area }
 
     var body: some View {
         NavigationSplitView {
-            List(selection: Binding(get: { area }, set: { area = $0 ?? .overview })) {
+            List(selection: Binding(get: { area }, set: { router.area = $0 ?? .overview })) {
                 ForEach(Array(MainArea.groups.enumerated()), id: \.offset) { _, group in
                     Section {
                         ForEach(group.areas) { item in
@@ -89,9 +119,9 @@ struct MainWindowView: View {
             // Each area gets exactly the room beside the source list, as a window of its own would give it. A
             // table asks for more height than there is; left to choose, it pushes the area's top out of view.
             GeometryReader { proxy in
-                AreaView(area: area, open: { area = $0 })
+                AreaView(area: area, open: { router.area = $0 })
                     .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
-                    .environment(\.openArea, { area = $0 })
+                    .environment(\.openArea, { router.area = $0 })
             }
             // Ink for the areas only: the source list keeps the system's own colours, so a selected row's
             // label turns white on the selection as it should.
@@ -104,7 +134,7 @@ struct MainWindowView: View {
             ToolbarItemGroup(placement: .primaryAction) {
                 Button("Check a Site…") {
                     doctor.target = nil
-                    area = .doctor
+                    router.area = .doctor
                     Task { await doctor.check() }
                 }
                 .help("Walk the path to a site and say what is wrong")
@@ -116,6 +146,15 @@ struct MainWindowView: View {
         .background(VisibilityReporter { visible in
             visible ? model.beginWatching() : model.endWatching()
         })
+        // Closing the window ends collecting, so dumps show in the page again.
+        .onDisappear { Task { await dumps.close() } }
+        // Dumps that arrive while Dumps is in front are seen; the rest are counted beside its name.
+        .onChange(of: dumps.dumps.count) { count in
+            if area == .dumps || count < seenDumps { seenDumps = count }
+        }
+        .onChange(of: router.area) { now in
+            if now == .dumps { seenDumps = dumps.dumps.count }
+        }
     }
 
     /// A count beside an area that has something wrong in it; nothing otherwise.
@@ -125,6 +164,8 @@ struct MainWindowView: View {
         case .sites: return 0
         case .services: return model.overviewServices.filter { $0.state == .broken }.count
         case .tasks: return model.overviewTasks.filter { $0.state == .broken }.count
+        case .mail: return mail.unread
+        case .dumps: return area == .dumps ? 0 : max(0, dumps.dumps.count - seenDumps)
         default: return 0
         }
     }
@@ -171,13 +212,43 @@ private struct AreaView: View {
         case .databases: DatabasesView()
         case .devices: DevicesView()
         case .doctor: DoctorView()
-        case .settings:
-            TabView {
-                GeneralTab().tabItem { Text("General") }
-                PHPTab().tabItem { Text("PHP") }
+        case .settings: SettingsArea()
+        }
+    }
+}
+
+// MARK: - Settings
+
+/// What used to be the Settings window: General and PHP, chosen with the control every Mac app uses for
+/// two views of one thing.
+private struct SettingsArea: View {
+    enum Pane: String, CaseIterable, Identifiable {
+        case general = "General"
+        case php = "PHP"
+        var id: String { rawValue }
+    }
+
+    @SwiftUI.State private var pane: Pane = .general
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            AreaHeader("Settings") {
+                Picker("Settings", selection: $pane) {
+                    ForEach(Pane.allCases) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
             }
-            .padding(20)
-            .frame(maxWidth: 620, maxHeight: 520, alignment: .topLeading)
+            .padding([.top, .horizontal], 20)
+            .frame(maxWidth: 640)
+            Group {
+                switch pane {
+                case .general: GeneralTab()
+                case .php: PHPTab()
+                }
+            }
+            .frame(maxWidth: 640, maxHeight: .infinity, alignment: .topLeading)
         }
     }
 }
@@ -193,10 +264,7 @@ struct OverviewView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text("Overview").font(Theme.heading(22))
-                    Text(model.overviewSummary).foregroundStyle(Theme.inkMuted)
-                }
+                AreaHeader("Overview", summary: model.overviewSummary)
                 if model.overviewItems.isEmpty {
                     EmptyOverview(open: open).padding(.top, 18)
                 } else {
@@ -223,8 +291,7 @@ struct OverviewView: View {
             }
             // Wide windows keep a name and its state within reach of each other.
             .frame(maxWidth: 980, alignment: .topLeading)
-            .padding(.horizontal, 26)
-            .padding(.vertical, 22)
+            .padding(20)
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
     }
@@ -285,8 +352,8 @@ private struct EmptyOverview: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 4))
-        .overlay(RoundedRectangle(cornerRadius: 4).stroke(Theme.line))
+        .clipShape(RoundedRectangle(cornerRadius: Theme.panelRadius))
+        .overlay(RoundedRectangle(cornerRadius: Theme.panelRadius).stroke(Theme.line))
     }
 }
 
@@ -491,8 +558,8 @@ private struct OverviewPanel<Detail: View>: View {
                 }
             }
             .background(Theme.surface)
-            .clipShape(RoundedRectangle(cornerRadius: 4))
-            .overlay(RoundedRectangle(cornerRadius: 4).stroke(Theme.line))
+            .clipShape(RoundedRectangle(cornerRadius: Theme.panelRadius))
+            .overlay(RoundedRectangle(cornerRadius: Theme.panelRadius).stroke(Theme.line))
         }
     }
 }
@@ -520,10 +587,7 @@ struct DevicesView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text("Devices").font(Theme.heading(22))
-                Text("Open sites on a phone, tablet or second computer on this network, at the addresses this Mac uses.")
-                    .foregroundStyle(Theme.inkMuted)
-                    .padding(.top, 4)
+                AreaHeader("Devices", summary: "Open sites on a phone, tablet or second computer on this network")
 
                 Toggle("Share sites on this network", isOn: Binding(
                     get: { model.status?.lan?.enabled ?? false },
@@ -544,8 +608,7 @@ struct DevicesView: View {
                         .padding(.top, 8)
                 }
             }
-            .padding(.horizontal, 26)
-            .padding(.vertical, 22)
+            .padding(20)
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
     }
@@ -570,8 +633,8 @@ struct DevicesView: View {
             .padding(16)
             .frame(width: 300, alignment: .leading)
             .background(Theme.surface)
-            .clipShape(RoundedRectangle(cornerRadius: 4))
-            .overlay(RoundedRectangle(cornerRadius: 4).stroke(Theme.line))
+            .clipShape(RoundedRectangle(cornerRadius: Theme.panelRadius))
+            .overlay(RoundedRectangle(cornerRadius: Theme.panelRadius).stroke(Theme.line))
         }
     }
 
@@ -602,8 +665,8 @@ struct DevicesView: View {
                 }
             }
             .background(Theme.surface)
-            .clipShape(RoundedRectangle(cornerRadius: 4))
-            .overlay(RoundedRectangle(cornerRadius: 4).stroke(Theme.line))
+            .clipShape(RoundedRectangle(cornerRadius: Theme.panelRadius))
+            .overlay(RoundedRectangle(cornerRadius: Theme.panelRadius).stroke(Theme.line))
             Text("Only ticked sites can be opened from a device. Services, databases and mail stay on this Mac.")
                 .font(.caption)
                 .foregroundStyle(Theme.inkMuted)

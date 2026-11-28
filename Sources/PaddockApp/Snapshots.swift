@@ -329,8 +329,19 @@ enum Snapshots {
     private static func service(_ id: String, _ name: String, kind: String, state: ServiceState, ports: [String: Int],
                                 openURL: String? = nil, notes: [String]? = nil,
                                 updateAvailable: String? = nil) -> ServiceStatus {
-        ServiceStatus(id: id, name: name, kind: kind, version: "1", displayName: name, state: state, ports: ports,
-                      env: [], openURL: openURL, dataPath: "/Users/you/Library/Application Support/Paddock/services/\(id)/data",
+        // What a real daemon reports for each kind, so the detail pane is shown with its contents.
+        let samples: [String: (version: String, env: [String])] = [
+            "postgres": ("18.6", ["DB_CONNECTION=pgsql", "DB_HOST=127.0.0.1", "DB_PORT=\(ports["main"] ?? 5432)",
+                                  "DB_DATABASE=laravel", "DB_USERNAME=paddock", "DB_PASSWORD="]),
+            "redis": ("8.1.4", ["REDIS_HOST=127.0.0.1", "REDIS_PORT=\(ports["main"] ?? 6379)"]),
+            "mail": ("1.27", ["MAIL_MAILER=smtp", "MAIL_HOST=127.0.0.1", "MAIL_PORT=\(ports["smtp"] ?? 1025)"]),
+            "meilisearch": ("1.57.0", ["SCOUT_DRIVER=meilisearch", "MEILISEARCH_HOST=http://127.0.0.1:\(ports["main"] ?? 7700)"]),
+            "storage": ("3.80", ["FILESYSTEM_DISK=s3", "AWS_ENDPOINT=http://127.0.0.1:\(ports["main"] ?? 8333)",
+                                 "AWS_BUCKET=paddock", "AWS_USE_PATH_STYLE_ENDPOINT=true"]),
+        ]
+        let sample = samples[kind] ?? ("1", [])
+        return ServiceStatus(id: id, name: name, kind: kind, version: sample.version, displayName: name, state: state, ports: ports,
+                      env: sample.env, openURL: openURL, dataPath: "/Users/you/Library/Application Support/Paddock/services/\(id)/data",
                       autostart: true, mainPort: ports["main"] ?? ports["smtp"],
                       updateAvailable: updateAvailable, notes: notes)
     }

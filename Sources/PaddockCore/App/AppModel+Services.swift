@@ -20,6 +20,32 @@ public struct ServiceRow: Identifiable, Equatable, Sendable {
     public let canCreateDatabase: Bool
     /// A newer version of its series `Update` would switch to; nil when it is up to date.
     public let updateAvailable: String?
+    /// Running, wanting attention, or stopped: what its dot shows.
+    public let health: OverviewItem.State
+    /// `18.6`.
+    public let version: String
+    /// Each port it listens on, the main one first.
+    public let ports: [ServicePortRow]
+    /// The `.env` lines a Laravel app needs, less the secret ones.
+    public let env: [String]
+    /// The `.env` names left out of `env` because their values are secrets; `Copy .env` includes them.
+    public let secretEnvNames: [String]
+    /// Where its data is kept, for display.
+    public let dataFolder: String
+    /// The same folder, to show in Finder.
+    public let dataURL: URL
+    /// It starts when Paddock does.
+    public let startsWithPaddock: Bool
+}
+
+/// One port of a service: what it is for, and where a client connects.
+public struct ServicePortRow: Identifiable, Equatable, Sendable {
+    public var id: String { name }
+    /// `main`, `smtp`, `http`.
+    public let name: String
+    public let port: Int
+    /// `127.0.0.1:5432`.
+    public var address: String { "127.0.0.1:\(port)" }
 }
 
 /// The `Remove and Delete Data…` question as the dialog presents it; confirming hands it back whole.
@@ -79,12 +105,29 @@ extension AppModel {
             }
             let notes = ([service.notice].compactMap { $0 } + (service.notes ?? []))
                 .compactMap { Messages.printable($0, limit: 200) }
+            let health: OverviewItem.State
+            switch service.state {
+            case .running: health = .running
+            case .starting, .stopped: health = .stopped
+            case .crashed, .portInUse, .unavailable: health = .broken
+            }
+            let ports = service.ports.sorted { a, b in
+                if a.value == service.mainPort { return true }
+                if b.value == service.mainPort { return false }
+                return a.value < b.value
+            }.map { ServicePortRow(name: $0.key, port: $0.value) }
             return ServiceRow(id: service.id, name: service.name, stateText: Messages.serviceState(service.state),
                               portText: Messages.servicePorts(service), notes: notes,
                               canStart: startable, canStop: stoppable, canOpen: running && service.openURL != nil,
                               opensMailWindow: running && service.kind == "mail",
                               canCreateDatabase: running && Self.databaseKinds.contains(service.kind),
-                              updateAvailable: service.updateAvailable)
+                              updateAvailable: service.updateAvailable,
+                              health: health, version: service.version, ports: ports,
+                              env: service.env.compactMap { Messages.printable($0, limit: 300) },
+                              secretEnvNames: service.secretEnvNames ?? [],
+                              dataFolder: Messages.displayName(service.dataPath, limit: 256) ?? "?",
+                              dataURL: URL(fileURLWithPath: service.dataPath),
+                              startsWithPaddock: service.autostart)
         }
     }
 

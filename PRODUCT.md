@@ -9,8 +9,8 @@ ios
 The native surface is a macOS app (SwiftUI, macOS 13 or later), not an iPhone
 app: a menu-bar menu and, since 0.8.0, one main window whose source list holds
 every area (Overview, Sites, Services, Tasks, Mail, Logs, Dumps, Databases,
-Devices, Doctor, Settings). The older separate windows still open from the
-menu until they are retired. Apple-native conventions apply to it. Two web surfaces are
+Devices, Doctor, Settings). There are no other windows except About.
+Apple-native conventions apply to it. Two web surfaces are
 secondary: the website in `site/` and the device setup page the app serves to
 phones and tablets on the local network.
 
@@ -69,8 +69,8 @@ Confirmed from the repository:
 - One-action services: PostgreSQL, MySQL, Redis (Valkey), Meilisearch,
   S3-compatible object storage and a local mail catcher, each with the `.env`
   lines a Laravel app needs.
-- Windows for Mail, Logs, Dumps and Databases, and a Doctor that walks the path
-  to a site and names the command that fixes each failure.
+- Mail, Logs, Dumps and Databases as areas of the one main window, and a Doctor
+  that walks the path to a site and names the command that fixes each failure.
 - Sites shared with other devices on the network at their own `.test`
   addresses, off by default, with hot reload for a Laravel site's Vite dev
   server.

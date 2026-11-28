@@ -49,7 +49,7 @@ public enum LANFiles {
             "<li><a href=\"https://\(Caddyfile.htmlEscape(host))/\">\(Caddyfile.htmlEscape(host))</a></li>"
         }.joined()
         let sites = hosts.isEmpty
-            ? "<p>No sites are shared yet. Choose sites in Paddock's settings on the Mac.</p>"
+            ? "<p>No sites are shared yet. Choose sites in Paddock on the Mac, under Devices.</p>"
             : "<p>Then open:</p><ul>\(links)</ul>"
         // Installing the certificate and trusting it are two places in iOS Settings; a device that has done
         // only the first refuses every site, so each is its own step.
@@ -71,17 +71,36 @@ public enum LANFiles {
             <meta name="viewport" content="width=device-width,initial-scale=1">
             <title>Open Paddock sites on this device</title>
             <style>
-            body{font:17px/1.5 -apple-system,system-ui,sans-serif;max-width:34rem;margin:2rem auto;padding:0 1rem}
-            code{background:#8882;padding:.1em .35em;border-radius:4px;word-break:break-all}
-            li{margin:.8em 0}.how{font-size:.9em;opacity:.8;margin:.4em 0}
-            @media (prefers-color-scheme:dark){body{background:#111;color:#eee}a{color:#8ab4f8}}
+            :root{--ground:#ECEEF2;--surface:#FFF;--line:#C6CCD5;--ink:#1F2329;--muted:#5F6876;--link:#1F4FA3;--accent:#2F6FD0}
+            @media (prefers-color-scheme:dark){:root{--ground:#1E2126;--surface:#2A2E35;--line:#3D434C;--ink:#E8EBF0;
+            --muted:#A3ACB9;--link:#8AB6FF;--accent:#3F7FE0}}
+            *{box-sizing:border-box}
+            body{font:17px/1.5 -apple-system,system-ui,sans-serif;background:var(--ground);color:var(--ink);
+            max-width:36rem;margin:0 auto;padding:1.5rem 1rem 3rem;-webkit-text-size-adjust:100%}
+            h1{font-size:1.5rem;line-height:1.2;margin:0 0 .5rem;font-weight:700;letter-spacing:-.01em}
+            a{color:var(--link)}
+            ol{list-style:none;counter-reset:step;padding:0;margin:1.25rem 0}
+            ol>li{counter-increment:step;position:relative;background:var(--surface);border:1px solid var(--line);
+            border-radius:4px;padding:.9rem 1rem .9rem 3.25rem;margin:.6rem 0}
+            ol>li::before{content:counter(step);position:absolute;left:1rem;top:.9rem;width:1.5rem;height:1.5rem;
+            border-radius:50%;background:var(--accent);color:#fff;font-size:.85rem;font-weight:600;line-height:1.5rem;
+            text-align:center}
+            ul{list-style:none;padding:0;margin:.6rem 0;background:var(--surface);border:1px solid var(--line);
+            border-radius:4px}
+            ul li{margin:0;border-top:1px solid var(--line)}ul li:first-child{border-top:0}
+            ul a{display:block;padding:.8rem 1rem;font-weight:600;text-decoration:none}
+            code{display:block;margin:.5rem 0 0;padding:.6rem .7rem;background:var(--ground);border:1px solid var(--line);
+            border-radius:4px;font:.9rem/1.4 ui-monospace,Menlo,monospace;word-break:break-all;-webkit-user-select:all;
+            user-select:all}
+            .how{font-size:.9rem;color:var(--muted);margin:.5rem 0 0}.how b{color:var(--ink);font-weight:600}
+            body>.how{margin:.75rem 0 0}
             </style>
             <h1>Open Paddock sites on this device</h1>
             <p>Do this once on each device, on the same Wi-Fi network as the Mac. The sites then open at the same
             addresses as on the Mac.</p>
             <ol>
             \(certificateStep)
-            <li>Point this Wi-Fi network's proxy at Paddock, using this address:<br><code>\(rulesURL)</code>
+            <li>Point this Wi-Fi network's proxy at Paddock, using this address:<code>\(rulesURL)</code>
             <p class="how"><b>iPhone and iPad:</b> Settings › Wi-Fi › the ⓘ beside this network › Configure
             Proxy › Automatic, and paste the address as the URL.</p>
             <p class="how"><b>Android:</b> Settings › Wi-Fi › this network › edit › Proxy › Auto-config, and

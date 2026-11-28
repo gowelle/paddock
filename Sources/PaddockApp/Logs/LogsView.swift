@@ -5,7 +5,6 @@ import SwiftUI
 /// The Logs window: the logs there are on the left, the chosen one's end on the right, growing as it is written.
 /// Plain; `LogsModel` holds the logic.
 struct LogsView: View {
-    static let windowID = "logs"
     static let size = CGSize(width: 980, height: 600)
 
     @EnvironmentObject private var logs: LogsModel

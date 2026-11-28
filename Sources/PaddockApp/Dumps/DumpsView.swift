@@ -2,14 +2,17 @@ import AppKit
 import PaddockCore
 import SwiftUI
 
-/// The Dumps window: what sites `dump()` while it is open, newest first. Plain; `DumpsModel` holds the logic.
+/// The Dumps area: what sites `dump()` while Paddock collects them, newest first. Plain; `DumpsModel` holds
+/// the logic. Collecting starts when the area is first shown and goes on while the window stays open, whichever
+/// area is in front, until the switch is turned off or the window closes (`MainWindowView` closes it).
 struct DumpsView: View {
-    static let windowID = "dumps"
     static let size = CGSize(width: 760, height: 600)
 
     @EnvironmentObject private var dumps: DumpsModel
     /// False only for a snapshot, which shows the window without opening a port.
     var listens = true
+    /// The area starts collecting once; after that the switch decides.
+    @SwiftUI.State private var started = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -18,11 +21,19 @@ struct DumpsView: View {
                     .frame(width: 14, height: 14)
                 Text(dumps.statusLine)
                 Spacer()
+                if listens {
+                    Toggle("Collect dumps", isOn: Binding(
+                        get: { dumps.isListening },
+                        set: { on in Task { if on { await dumps.open() } else { await dumps.close() } } }))
+                        .toggleStyle(.switch)
+                        .controlSize(.small)
+                        .help("While this is on, dump() and dd() show here instead of in the page")
+                }
                 Button("Clear") { dumps.clear() }
                     .disabled(dumps.dumps.isEmpty)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 10)
             Rectangle().fill(Theme.line).frame(height: 1)
 
             if let text = dumps.emptyText {
@@ -53,10 +64,9 @@ struct DumpsView: View {
         .foregroundStyle(Theme.ink)
         .tint(Theme.accentText)
         .background(Theme.ground)
-        // Listening lasts as long as the window is open (not only while it is in front): closing it is what
-        // sends dumps back to the page.
-        .onAppear { if listens { Task { await dumps.open() } } }
-        .onDisappear { if listens { Task { await dumps.close() } } }
+        // Showing the area starts collecting. Leaving it for another area does not stop it: the window closing
+        // or the switch does, and that is what sends dumps back to the page.
+        .onAppear { if listens && !started { started = true; Task { await dumps.open() } } }
     }
 }
 
@@ -91,8 +101,8 @@ private struct DumpCard: View {
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.line))
+        .clipShape(RoundedRectangle(cornerRadius: Theme.panelRadius))
+        .overlay(RoundedRectangle(cornerRadius: Theme.panelRadius).stroke(Theme.line))
     }
 }
 

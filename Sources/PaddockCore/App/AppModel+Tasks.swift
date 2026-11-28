@@ -13,6 +13,10 @@ public struct TaskRow: Identifiable, Equatable, Sendable {
     public let warning: String?
     public let canStart: Bool
     public let canStop: Bool
+    /// Running, crashed, or not running: what its dot shows.
+    public let health: OverviewItem.State
+    /// Where its output is written, for display.
+    public let logPath: String
 }
 
 /// A site's tasks section: its tasks, what needs the user, and its forwarding.
@@ -34,6 +38,22 @@ public struct SiteTasksSection: Identifiable, Equatable, Sendable {
     public let routes: [String]
     /// The site's notice (the file changed; forwarding not in effect…).
     public let notice: String?
+
+    /// The worst of its tasks: one crashed makes the site want a look; none running is stopped.
+    public var health: OverviewItem.State {
+        if problem != nil || tasks.contains(where: { $0.health == .broken }) { return .broken }
+        return tasks.contains { $0.health == .running } ? .running : .stopped
+    }
+
+    /// One line for the list: `2 of 3 running`, `waiting for approval`, `no paddock.json`.
+    public var summary: String {
+        if problem != nil { return "paddock.json has a problem" }
+        if needsApproval { return "waiting for approval" }
+        if tasks.isEmpty { return canCreateStarterFile ? "no paddock.json" : "no tasks" }
+        let running = tasks.filter { $0.health == .running }.count
+        let crashed = tasks.filter { $0.health == .broken }.count
+        return "\(running) of \(tasks.count) running" + (crashed > 0 ? ", \(crashed) crashed" : "")
+    }
 }
 
 extension ApprovalPrompt {
@@ -94,6 +114,14 @@ extension AppModel {
         }
     }
 
+    /// The site to show before one is chosen: one with something wrong, else one waiting for approval, else one
+    /// that has tasks, else the first.
+    public var firstTaskSite: SiteTasksSection? {
+        let all = taskSites
+        return all.first { $0.health == .broken } ?? all.first { $0.needsApproval }
+            ?? all.first { !$0.tasks.isEmpty } ?? all.first
+    }
+
     /// The site's tasks that run (or would, once approved).
     public func taskRows(for siteName: String) -> [TaskRow] {
         guard let tasks = sites.first(where: { $0.name == siteName })?.tasks else { return [] }
@@ -107,9 +135,16 @@ extension AppModel {
             case .crashed: startable = true; stoppable = true
             case .waitingForApproval, .alreadyRunning, .stopping, .leftFromEarlierRun: break
             }
+            let health: OverviewItem.State
+            switch task.state {
+            case .running, .alreadyRunning: health = .running
+            case .crashed: health = .broken
+            default: health = .stopped
+            }
             return TaskRow(site: siteName, name: task.name, command: task.run, stateText: Messages.taskState(task.state, task: task.name),
                            restartsOnChange: task.restartOnChange, warning: task.warning,
-                           canStart: inForce && startable, canStop: inForce && stoppable)
+                           canStart: inForce && startable, canStop: inForce && stoppable,
+                           health: health, logPath: Messages.displayName(task.logPath, limit: 256) ?? "?")
         }
     }
 

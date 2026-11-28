@@ -204,7 +204,7 @@ final class MailModelTests: XCTestCase {
         let stopped = model(mail, services: [mailService(state: .stopped)])
         await stopped.refresh()
         XCTAssertTrue(stopped.isAdded)
-        XCTAssertEqual(stopped.emptyListText, "Mail isn't running. Start it in Settings\u{2026} \u{2192} Services.")
+        XCTAssertEqual(stopped.emptyListText, "Mail isn't running. Start it in Services.")
         XCTAssertEqual(mail.requests, [])
     }
 
