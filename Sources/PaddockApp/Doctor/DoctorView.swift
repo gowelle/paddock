@@ -27,7 +27,9 @@ struct DoctorView: View {
                         .pickerStyle(.inline)
                         .labelsHidden()
                 } label: {
-                    Text(doctor.sites.first { $0.name == doctor.target }?.host ?? "All sites")
+                    // A label with its icon: a bare title in a menu button draws white on a light window.
+                    Label(doctor.sites.first { $0.name == doctor.target }?.host ?? "All sites", systemImage: "globe")
+                        .labelStyle(.titleAndIcon)
                 }
                 .menuStyle(.button)
                 .buttonStyle(.bordered)

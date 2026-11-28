@@ -5,6 +5,12 @@ import SwiftUI
 /// the model holds the logic.
 struct TasksTab: View {
     @EnvironmentObject private var model: AppModel
+    /// The site whose tasks show; until one is chosen, the one that most needs a look.
+    @SwiftUI.State private var selection: String?
+
+    private var chosen: SiteTasksSection? {
+        model.taskSites.first { $0.id == selection } ?? model.firstTaskSite
+    }
 
     /// `2 of 3 running`, or what tasks are when there are none.
     private var summary: String {
@@ -16,19 +22,28 @@ struct TasksTab: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             AreaHeader("Tasks", summary: summary)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top, spacing: 12) {
+                MasterColumn {
                     ForEach(model.taskSites) { section in
-                        SiteTasksView(section: section)
-                        Divider()
+                        MasterRow(state: section.health, title: section.site, detail: section.summary,
+                                  isSelected: section.id == chosen?.id) { selection = section.id }
                     }
-                    if model.taskSites.isEmpty {
-                        Caption("No sites yet.").padding(12)
+                    if model.taskSites.isEmpty { Caption("No sites yet.").padding(10) }
+                }
+                Group {
+                    if let section = chosen {
+                        SiteTasksView(section: section)
+                    } else {
+                        Text("A site can keep commands running beside it: a queue worker, the scheduler, a websocket server. Put a folder in your sites folder to begin.")
+                            .foregroundStyle(Theme.inkMuted)
+                            .frame(maxWidth: 380)
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .tableSurface()
             }
-            .tableSurface()
             if let notice = model.taskNotice { Caption(notice) }
             DismissibleErrorLine()
         }
@@ -40,89 +55,129 @@ struct TasksTab: View {
     }
 }
 
-/// One site: what needs the user (approval, a broken file, no file yet), its tasks, and its forwarding.
+/// Everything about one site's tasks: what needs the user (approval, a broken file, no file yet), each task
+/// with its command and log, and the forwarding in effect.
 struct SiteTasksView: View {
     @EnvironmentObject private var model: AppModel
     let section: SiteTasksSection
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: section.site).fontWeight(.semibold)
-                Text(verbatim: section.folder)
-                    .font(.caption)
-                    .foregroundStyle(Theme.inkMuted)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                Spacer()
-                if section.canCreateStarterFile {
-                    Button("Create paddock.json") { Task { await model.createStarterFile(site: section.site) } }
-                        .disabled(model.isBusy(.tasksInit(site: section.site)))
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                HStack(alignment: .center, spacing: 10) {
+                    StatusDot(state: section.health.dot).frame(width: 14, height: 14)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(verbatim: section.site).font(Theme.heading(17))
+                        Text(verbatim: section.folder)
+                            .foregroundStyle(Theme.inkMuted)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                            .textSelection(.enabled)
+                    }
+                    Spacer(minLength: 12)
+                    if section.canCreateStarterFile {
+                        Button("Create paddock.json") { Task { await model.createStarterFile(site: section.site) } }
+                            .disabled(model.isBusy(.tasksInit(site: section.site)))
+                    }
+                    if section.canRevoke {
+                        Button("Turn Off") { Task { await model.revokeTasks(site: section.site) } }
+                            .disabled(model.isBusy(.tasksRevoke(site: section.site)))
+                            .help("Stop this site's tasks and withdraw your approval of its paddock.json")
+                    }
                 }
-                if section.canRevoke {
-                    Button("Turn Off") { Task { await model.revokeTasks(site: section.site) } }
-                        .disabled(model.isBusy(.tasksRevoke(site: section.site)))
+                .buttonStyle(.bordered)
+
+                if let problem = section.problem {
+                    Text(verbatim: problem)
+                        .foregroundStyle(Theme.badText)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-            }
-            if let problem = section.problem { Caption(problem) }
-            if section.needsApproval {
-                HStack {
-                    Text(verbatim: "paddock.json has commands waiting for your approval.")
-                    Spacer()
-                    Button("Review…") { Task { await model.showApproval(site: section.site) } }
+                if section.needsApproval {
+                    HStack(spacing: 12) {
+                        Text(verbatim: "paddock.json has commands waiting for your approval. Nothing in it runs until you approve.")
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                        Button("Review…") { Task { await model.showApproval(site: section.site) } }
+                            .buttonStyle(.borderedProminent)
+                    }
+                    .padding(10)
+                    .background(RoundedRectangle(cornerRadius: Theme.panelRadius).fill(Theme.ground))
+                    .overlay(RoundedRectangle(cornerRadius: Theme.panelRadius).stroke(Theme.line))
                 }
+
+                if section.tasks.isEmpty {
+                    if section.canCreateStarterFile {
+                        Caption("This site has no paddock.json. Create one to keep a queue worker, the scheduler or a websocket server running whenever Paddock is.")
+                    }
+                } else {
+                    DetailSection(section.tasks.count == 1 ? "1 task" : "\(section.tasks.count) tasks") {
+                        VStack(alignment: .leading, spacing: 0) {
+                            ForEach(Array(section.tasks.enumerated()), id: \.element.id) { index, task in
+                                if index > 0 { Rectangle().fill(Theme.line).frame(height: 1) }
+                                TaskRowView(task: task)
+                            }
+                        }
+                        .overlay(RoundedRectangle(cornerRadius: Theme.panelRadius).stroke(Theme.line))
+                    }
+                }
+
+                if !section.routes.isEmpty {
+                    DetailSection("Forwarding") {
+                        CodeBlock(lines: section.routes)
+                    }
+                }
+                if let notice = section.notice { Caption(notice) }
             }
-            ForEach(section.tasks) { task in
-                TaskRowView(task: task)
-            }
-            ForEach(section.routes, id: \.self) { route in
-                Text(verbatim: route)
-                    .font(.system(.caption, design: .monospaced))
-                    .foregroundStyle(Theme.inkMuted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if let notice = section.notice { Caption(notice) }
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .controlSize(.small)
-        .buttonStyle(.bordered)
-        .padding(12)
     }
 }
 
-/// One task: name and state, the whole command (wrapped, never cut), and its actions.
+/// One task: its state and actions, the whole command (wrapped, never cut), and where its output goes.
 struct TaskRowView: View {
     @EnvironmentObject private var model: AppModel
     let task: TaskRow
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: task.name).fontWeight(.medium)
-                Text(verbatim: task.stateText).foregroundStyle(Theme.inkMuted)
-                Spacer()
-                if task.canStop {
-                    Button("Stop") { Task { await model.stopTask(site: task.site, task: task.name) } }
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .center, spacing: 8) {
+                StatusDot(state: task.health.dot).frame(width: 14, height: 14)
+                Text(verbatim: task.name).fontWeight(.semibold)
+                Text(verbatim: task.stateText)
+                    .foregroundStyle(task.health == .broken ? Theme.badText : Theme.inkMuted)
+                    .lineLimit(2)
+                Spacer(minLength: 8)
+                HStack(spacing: 6) {
+                    if task.canStart {
+                        Button("Start") { Task { await model.startTask(site: task.site, task: task.name) } }
+                    }
+                    if task.canStop {
+                        Button("Stop") { Task { await model.stopTask(site: task.site, task: task.name) } }
+                        Button("Restart") { Task { await model.restartTask(site: task.site, task: task.name) } }
+                    }
+                    // Nothing has run (or been logged) before the file is approved.
+                    if task.canStart || task.canStop {
+                        Button("Open Log") { model.openTaskLog(site: task.site, task: task.name) }
+                    }
                 }
-                if task.canStart {
-                    Button("Start") { Task { await model.startTask(site: task.site, task: task.name) } }
-                }
-                if task.canStop {
-                    Button("Restart") { Task { await model.restartTask(site: task.site, task: task.name) } }
-                }
-                // Nothing has run (or been logged) before the file is approved.
-                if task.canStart || task.canStop {
-                    Button("Open Log") { model.openTaskLog(site: task.site, task: task.name) }
-                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .disabled(isBusy)
             }
-            .disabled(isBusy)
-            Text(verbatim: task.command)
-                .font(.system(.caption, design: .monospaced))
-                .fixedSize(horizontal: false, vertical: true)
-                .textSelection(.enabled)
-            if task.restartsOnChange { Caption("restarts when code changes") }
+            CodeBlock(lines: [task.command])
+            HStack(spacing: 14) {
+                Label(task.restartsOnChange ? "Restarts when code changes" : "Keeps running until stopped",
+                      systemImage: task.restartsOnChange ? "arrow.triangle.2.circlepath" : "infinity")
+                Label(task.logPath, systemImage: "doc.text")
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            }
+            .font(.caption)
+            .foregroundStyle(Theme.inkMuted)
             if let warning = task.warning { Caption(warning) }
         }
-        .padding(.leading, 8)
+        .padding(12)
     }
 
     private var isBusy: Bool {

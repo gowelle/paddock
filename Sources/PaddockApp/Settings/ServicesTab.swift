@@ -10,6 +10,12 @@ struct ServicesTab: View {
     /// The service whose **Write to .env…** sheet is open, and the site it will write into.
     @SwiftUI.State private var envFor: String?
     @SwiftUI.State private var envSite: String?
+    /// The service whose details show; the first one until another is chosen.
+    @SwiftUI.State private var selection: String?
+
+    private var chosen: ServiceRow? {
+        model.serviceRows.first { $0.id == selection } ?? model.serviceRows.first
+    }
 
     /// `4 of 5 running`, or nothing to say yet.
     private var summary: String? {
@@ -21,35 +27,45 @@ struct ServicesTab: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             AreaHeader("Services", summary: summary) { addMenu }
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top, spacing: 12) {
+                MasterColumn {
                     ForEach(model.catalog.filter(\.isAdding)) { entry in
                         HStack(spacing: 8) {
                             ProgressView().controlSize(.small)
                             Text(verbatim: "Adding \(entry.title)…")
-                            Spacer()
                         }
-                        .padding(12)
-                        Divider()
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 7)
                     }
                     ForEach(model.serviceRows) { row in
-                        ServiceRowView(row: row, createDatabase: {
+                        MasterRow(state: row.health, title: row.name, detail: row.stateText,
+                                  trailing: row.ports.first.map { String($0.port) },
+                                  isSelected: row.id == chosen?.id) { selection = row.id }
+                    }
+                    if model.serviceRows.isEmpty && !model.catalog.contains(where: \.isAdding) {
+                        Caption("No services yet.").padding(10)
+                    }
+                }
+                Group {
+                    if let row = chosen {
+                        ServiceDetailView(row: row, createDatabase: {
                             databaseName = ""
                             databaseFor = row.id
                         }, writeEnv: {
                             envSite = model.sites.first?.name
                             envFor = row.id
                         })
-                        Divider()
-                    }
-                    if model.serviceRows.isEmpty && !model.catalog.contains(where: \.isAdding) {
-                        Caption("No services yet. Add a database, cache, search or mail service with Add Service…")
-                            .padding(12)
+                    } else {
+                        Text("Add a database, cache, search, object storage or mail service with Add Service. Each runs on this Mac only and gives you the .env lines a Laravel app needs.")
+                            .foregroundStyle(Theme.inkMuted)
+                            .frame(maxWidth: 380)
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .tableSurface()
             }
-            .tableSurface()
 
             if let notice = model.serviceNotice {
                 Caption(notice)
@@ -161,22 +177,82 @@ struct ServicesTab: View {
     }
 }
 
-/// One service: name, state and ports, its notes, and its actions.
-struct ServiceRowView: View {
+/// Everything about one service: its state and actions, where to connect, where its data is, and the
+/// `.env` lines for a Laravel app.
+struct ServiceDetailView: View {
     @EnvironmentObject private var model: AppModel
     let row: ServiceRow
     let createDatabase: () -> Void
     let writeEnv: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: row.name).fontWeight(.semibold)
-                Text(verbatim: row.stateText).foregroundStyle(row.canStop ? Theme.inkMuted : Theme.ink)
-                Spacer()
-                Text(verbatim: row.portText).foregroundStyle(Theme.inkMuted)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                header
+                ForEach(row.notes, id: \.self) { Caption($0) }
+
+                DetailSection("Connect") {
+                    ForEach(row.ports) { port in
+                        DetailField(port.name) {
+                            Text(verbatim: port.address)
+                                .font(.system(size: 12, design: .monospaced))
+                                .textSelection(.enabled)
+                            CopyButton(text: port.address, help: "Copy \(port.address)")
+                        }
+                    }
+                    if row.ports.isEmpty { Caption("This service listens on no port.") }
+                }
+
+                DetailSection("About") {
+                    DetailField("Version") {
+                        Text(verbatim: row.version)
+                        if let newer = row.updateAvailable {
+                            Text(verbatim: "\(newer) is available").foregroundStyle(Theme.inkMuted)
+                        }
+                    }
+                    DetailField("Data folder") {
+                        Text(verbatim: row.dataFolder)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                            .textSelection(.enabled)
+                        Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([row.dataURL]) }
+                            .buttonStyle(.link)
+                    }
+                    DetailField("Starts with Paddock") {
+                        Text(row.startsWithPaddock ? "Yes" : "No, start it here when you need it")
+                    }
+                }
+
+                if !row.env.isEmpty || !row.secretEnvNames.isEmpty {
+                    DetailSection(".env for a Laravel app") {
+                        if !row.env.isEmpty { CodeBlock(lines: row.env) }
+                        if !row.secretEnvNames.isEmpty {
+                            Caption("\(row.secretEnvNames.joined(separator: ", ")) \(row.secretEnvNames.count == 1 ? "holds a secret and is" : "hold secrets and are") left out here. Copy .env and Write to .env… include \(row.secretEnvNames.count == 1 ? "it" : "them").")
+                        }
+                        HStack(spacing: 8) {
+                            Button("Copy .env") { Task { await model.copyEnv(row.id) } }
+                            Button("Write to .env…", action: writeEnv)
+                                .disabled(model.sites.isEmpty)
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                    }
+                }
             }
-            ForEach(row.notes, id: \.self) { Caption($0) }
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private var header: some View {
+        HStack(alignment: .center, spacing: 10) {
+            StatusDot(state: row.health.dot).frame(width: 14, height: 14)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(verbatim: row.name).font(Theme.heading(17))
+                Text(verbatim: row.stateText)
+                    .foregroundStyle(row.health == .broken ? Theme.badText : Theme.inkMuted)
+            }
+            Spacer(minLength: 12)
             HStack(spacing: 6) {
                 if row.canStop {
                     Button("Stop") { Task { await model.stopService(row.id) } }
@@ -184,6 +260,8 @@ struct ServiceRowView: View {
                     Button("Start") { Task { await model.startService(row.id) } }
                         .disabled(!row.canStart)
                 }
+                Button("Restart") { Task { await model.restartService(row.id) } }
+                    .disabled(!row.canStop)
                 if let version = row.updateAvailable {
                     Button {
                         Task { await model.updateService(row.id) }
@@ -199,8 +277,6 @@ struct ServiceRowView: View {
                     }
                     .help("Download \(row.name) \(version) and switch to it")
                 }
-                Button("Restart") { Task { await model.restartService(row.id) } }
-                    .disabled(!row.canStop)
                 Menu {
                     if row.canOpen {
                         Button("Open") {
@@ -212,9 +288,6 @@ struct ServiceRowView: View {
                         }
                     }
                     Button("Open Log") { model.openServiceLog(row.id) }
-                    Button("Copy .env") { Task { await model.copyEnv(row.id) } }
-                    Button("Write to .env…", action: writeEnv)
-                        .disabled(model.sites.isEmpty)
                     if row.canCreateDatabase {
                         Button("Create Database…", action: createDatabase)
                     }
@@ -229,13 +302,10 @@ struct ServiceRowView: View {
                 .fixedSize()
                 .help("More actions for \(row.name)")
                 .accessibilityLabel(Text("More actions for \(row.name)"))
-                Spacer()
             }
             .buttonStyle(.bordered)
-            .controlSize(.small)
             .disabled(isBusy)
         }
-        .padding(12)
     }
 
     private var isBusy: Bool {

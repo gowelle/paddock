@@ -1876,6 +1876,46 @@ final class AppModelOverviewTests: XCTestCase {
         return model
     }
 
+    func testAServiceRowCarriesItsPortsMainFirstItsEnvAndWhatItsDotShows() async {
+        let mail = ServiceStatus(id: "mail", name: "mail", kind: "mail", version: "1.27", displayName: "Mail",
+                                 state: .portInUse(holder: "Herd"), ports: ["http": 8025, "smtp": 1025],
+                                 env: ["MAIL_PORT=1025"], openURL: nil, dataPath: "/d/mail", autostart: false,
+                                 mainPort: 1025, secretEnvNames: ["MAIL_PASSWORD"])
+        let model = await model(sites: [], services: [mail])
+        let row = model.serviceRows[0]
+        XCTAssertEqual(row.ports.map(\.name), ["smtp", "http"])
+        XCTAssertEqual(row.ports[0].address, "127.0.0.1:1025")
+        XCTAssertEqual(row.health, .broken)
+        XCTAssertEqual(row.version, "1.27")
+        XCTAssertEqual(row.env, ["MAIL_PORT=1025"])
+        XCTAssertEqual(row.secretEnvNames, ["MAIL_PASSWORD"])
+        XCTAssertEqual(row.dataFolder, "/d/mail")
+        XCTAssertFalse(row.startsWithPaddock)
+    }
+
+    func testASitesTasksAreSummedUpAndTheOneThatNeedsALookShowsFirst() async {
+        let broken = SiteTasksStatus(approval: .approved,
+                                     tasks: [task("scheduler", .running(pid: 7)), task("queue", .crashed(reason: "exited with status 1"))],
+                                     pending: [], pendingHash: nil, notice: nil)
+        let healthy = SiteTasksStatus(approval: .approved, tasks: [task("queue", .running(pid: 9))],
+                                      pending: [], pendingHash: nil, notice: nil)
+        let model = await model(sites: [
+            Site(name: "blog", path: "/p/blog", kind: .parked, secured: true, php: v85, pinned: false),
+            Site(name: "news", path: "/p/news", kind: .parked, secured: true, php: v85, pinned: false, tasks: healthy),
+            Site(name: "shop", path: "/p/shop", kind: .parked, secured: true, php: v85, pinned: false, tasks: broken),
+        ])
+        let sections = Dictionary(uniqueKeysWithValues: model.taskSites.map { ($0.site, $0) })
+        XCTAssertEqual(sections["blog"]?.summary, "no paddock.json")
+        XCTAssertEqual(sections["blog"]?.health, .stopped)
+        XCTAssertEqual(sections["news"]?.summary, "1 of 1 running")
+        XCTAssertEqual(sections["news"]?.health, .running)
+        XCTAssertEqual(sections["shop"]?.summary, "1 of 2 running, 1 crashed")
+        XCTAssertEqual(sections["shop"]?.health, .broken)
+        XCTAssertEqual(sections["shop"]?.tasks.map(\.logPath), ["/l/scheduler.log", "/l/queue.log"])
+        // The crashed site is what the Tasks area opens on.
+        XCTAssertEqual(model.firstTaskSite?.site, "shop")
+    }
+
     func testACrashedTaskIsNamedOnItsSiteAndCountedOnce() async {
         let tasks = SiteTasksStatus(approval: .approved,
                                     tasks: [task("scheduler", .running(pid: 7)), task("queue", .crashed(reason: "exited with status 1"))],

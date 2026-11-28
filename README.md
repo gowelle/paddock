@@ -24,7 +24,7 @@
   <a href="#what-you-get">What you get</a> ·
   <a href="#the-paddock-cli">CLI</a> ·
   <a href="#services">Services</a> ·
-  <a href="#the-mail-window">Mail</a> ·
+  <a href="#mail">Mail</a> ·
   <a href="#site-tasks-and-paddockjson">Site tasks</a> ·
   <a href="#using-paddock-from-an-ai-agent">AI agents</a> ·
   <a href="#how-it-works">How it works</a> ·
@@ -48,7 +48,7 @@ offline. No Homebrew, no MacPorts, nothing else to install, and nothing asks
 you a question Paddock could answer itself.
 
 <p align="center">
-  <img src="docs/images/menu-running-light.png" width="280" alt="Paddock's menu bar menu: Running, Sites, PHP 8.5, Logs, Dumps, Open Sites Folder, Stop, Settings, About Paddock, Check for Updates, Quit">
+  <img src="docs/images/menu-running-light.png" width="280" alt="Paddock's menu bar menu while Paddock is running">
   &nbsp;&nbsp;
   <img src="docs/images/menu-running-dark.png" width="280" alt="The same menu in dark appearance">
 </p>
@@ -67,12 +67,12 @@ you a question Paddock could answer itself.
 - [Requirements](#requirements)
 - [Quick start](#quick-start)
   - [Installing by hand](#installing-by-hand)
-- [The menu-bar app](#the-menu-bar-app)
-  - [The Mail window](#the-mail-window)
-  - [The Databases window](#the-databases-window)
-  - [The Dumps window](#the-dumps-window)
-  - [The Logs window](#the-logs-window)
-  - [The Doctor](#the-doctor)
+- [The app](#the-app)
+  - [Mail](#mail)
+  - [Databases](#databases)
+  - [Dumps](#dumps)
+  - [Logs](#logs)
+  - [Doctor](#doctor)
 - [The `paddock` CLI](#the-paddock-cli)
   - [Sites](#sites)
   - [Sites on your network](#sites-on-your-network)
@@ -102,14 +102,14 @@ you a question Paddock could answer itself.
 | **One-action services** | Add PostgreSQL, MySQL, Redis (Valkey), Meilisearch, S3-compatible object storage or a local mail catcher with one command or one click. Each prints the exact `.env` lines for a Laravel app. |
 | **One-action `.env` wiring** | **Write to .env…** (or `paddock env <service> [site]`) updates a site's `.env` with the keys a service owns, in place, and leaves every other line exactly as it was. |
 | **Project-owned background tasks** | A `paddock.json` in a project keeps its queue worker, scheduler, websocket server and custom scripts running, with your approval, restarted when they crash or the code changes. |
-| **A Dumps window** | While it is open, `dump()` and `dd()` from every site and from `php` in the terminal show in Paddock instead of in the page. Close it and they show where they always did. |
-| **A Logs window** | Paddock's logs, each service's, each site task's and each site's own `storage/logs`, in one window that follows them as they are written. Laravel errors fold their stack traces. |
-| **A Doctor** | One command, one window or one MCP tool that walks the whole path to a site — daemon, ports, DNS, web server, PHP, certificate, the HTTP answer and the newest log error — and names the command that fixes each failure where one exists. |
+| **Dumps** | Once Dumps is open, and until you close the main window, `dump()` and `dd()` from every site and from `php` in the terminal show in Paddock instead of in the page. Close the window and they show where they always did. |
+| **Logs** | Paddock's logs, each service's, each site task's and each site's own `storage/logs`, in one place that follows them as they are written. Laravel errors fold their stack traces. |
+| **A Doctor** | One command, one screen or one MCP tool that walks the whole path to a site — daemon, ports, DNS, web server, PHP, certificate, the HTTP answer and the newest log error — and names the command that fixes each failure where one exists. |
 | **Sites on your network** | Tick a site and a phone, tablet or second computer on the same network opens it at its own address, `https://<site>.test`, with the same certificate and live updates as on the Mac. Off by default; only the sites you pick are reachable, with no login. |
-| **A Mail window** | Read the mail your apps send, caught locally: HTML, plain text and source, with attachments. Remote content stays blocked until you ask for it. |
-| **A Databases window** | Browse and edit the PostgreSQL and MySQL services you added: their databases, tables, columns and rows, with one read-only SQL statement beside them. |
+| **Mail** | Read the mail your apps send, caught locally: HTML, plain text and source, with attachments. Remote content stays blocked until you ask for it. |
+| **Databases** | Browse and edit the PostgreSQL and MySQL services you added: their databases, tables, columns and rows, with one read-only SQL statement beside them. |
 | **One window for everything** | Open Paddock and a single window lists every area: Overview, Sites, Services, Tasks, Mail, Logs, Dumps, Databases, Devices and Doctor. The Overview shows a status lozenge for each site, service and task, so what is running and what is broken reads at a glance. |
-| **A native menu-bar app** | Start and stop, open sites, switch PHP versions, manage services and tasks. No configuration forms. |
+| **A native menu-bar menu** | Start and stop, open sites, switch PHP versions, see unread mail. No configuration forms. |
 
 ## Requirements
 
@@ -132,8 +132,8 @@ you a question Paddock could answer itself.
 2. **Open Paddock.** The first launch asks for your password **once**, to
    install the `.test` DNS resolver and the port 80/443 entry. No Paddock code
    runs as root after that.
-3. **Add Paddock to your terminal.** In the menu-bar app, choose
-   Settings… → General → "Add Paddock to Terminal", so `php`, `composer` and
+3. **Add Paddock to your terminal.** Choose Settings… in the menu-bar menu,
+   then General → "Add Paddock to Terminal", so `php`, `composer` and
    `paddock` work in new terminal windows.
 4. **Park your projects folder.**
 
@@ -165,8 +165,8 @@ you a question Paddock could answer itself.
    ```
 
    Put the `.env` lines it prints into your app. Mail the app sends now stops
-   at Paddock instead of going out, and you read it from the menu's **Mail**
-   row. See [The Mail window](#the-mail-window).
+   at Paddock instead of going out, and you read it in **Mail**. See
+   [Mail](#mail).
 8. **Keep a Laravel project's workers running.** Inside the project:
 
    ```sh
@@ -200,32 +200,53 @@ Each release lists its SHA-256 in `SHA256SUMS`; compare with
 `shasum -a 256 Paddock-<version>.zip`. You can also
 [build Paddock from source](#building-from-source).
 
-## The menu-bar app
+## The app
 
-The menu shows whether Paddock is running, your sites, the default PHP version
-and, once a mail service is added, your unread mail. Settings… has five tabs:
-General, PHP, Sites, Services and Tasks.
+Paddock has one main window and a menu-bar menu. About Paddock is the only
+other window.
+
+The main window has a source list of areas down its left side: **Overview**,
+**Sites**, **Services** and **Tasks**; then, under Tools, **Mail**, **Logs**,
+**Dumps** and **Databases**; under Reach, **Devices** and **Doctor**; and
+**Settings**. **Check a Site…** is a button in its toolbar.
+
+The menu holds the status line (whether Paddock is running), **Open Paddock**,
+**Sites** (a submenu that opens a site in your browser), **PHP x.y** (a submenu
+that sets the default PHP version), **Mail (n unread)** once a mail service is
+added (it opens Mail), **Start** or **Stop**, **Settings…** (it opens Settings
+in the main window), **About Paddock**, **Check for Updates…** and **Quit**.
 
 <p align="center">
-  <img src="docs/images/settings-sites-light.png" width="420" alt="The Sites tab: each site with a Secure checkbox and a PHP version picker">
-  <img src="docs/images/settings-services-light.png" width="420" alt="The Services tab: Meilisearch, PostgreSQL and Mail, each with Start, Stop and Restart buttons, a more-actions menu and Remove">
+  <img src="docs/images/main-sites-light.png" width="720" alt="The Sites area: each site with a Secure checkbox, a PHP version picker, a Check button and a more-actions menu">
+  <img src="docs/images/main-services-light.png" width="720" alt="The Services area: Meilisearch, PostgreSQL and Mail, each with Start or Stop, a Restart button and a more-actions menu">
 </p>
 <p align="center">
-  <img src="docs/images/settings-tasks-running-light.png" width="420" alt="The Tasks tab: a site's queue, scheduler and websocket tasks with their state">
+  <img src="docs/images/main-tasks-light.png" width="720" alt="The Tasks area: a site's queue, scheduler and websocket tasks with their state">
 </p>
 
-- **Sites:** open a site, secure it with a checkbox, pin its PHP version, and
-  tick the sites other devices on your network can open. The network switch
-  above the table shows where a device sets itself up, and a QR button beside
-  a shared site puts that page on a phone.
-- **PHP:** install and remove versions, choose the default, switch Xdebug on
-  or off for a version, open `php.ini`.
-- **Services:** add, start, stop, restart and remove services, copy or
-  write a service's `.env` lines into a site, and open its log.
+- **Overview:** a status lozenge for each site, service and task, so what is
+  running and what is broken reads at a glance.
+- **Sites:** each row has a state dot, the site's address as a link, what is
+  wrong with it in red, a "Shared" tag when other devices can open it, a
+  **Secure** checkbox, a PHP version picker, a **Check** button and a ⋯ menu:
+  Open in Browser, Copy Address, Show in Finder, Share on This Network and
+  Device Setup…. **Check** opens [Doctor](#doctor) for that site.
+- **Services:** the header says how many are running ("2 of 3 running") and
+  has **Add Service**. Each row has Stop or Start, Restart and a ⋯ menu: Open,
+  Open Log, Copy .env, Write to .env…, Create Database…, then Remove (Keep
+  Data) and Remove and Delete Data….
 - **Tasks:** review and approve a site's `paddock.json`, then start, stop and
   restart its tasks and open their logs.
-- **General:** start at login, manage parked folders, add Paddock to your
-  terminal, and restore your previous setup.
+- **Devices:** network sharing lives here: the switch, a QR code for the
+  setup page, the setup link to copy, and a tick for each shared site.
+- **Settings:** two panes. **General** is for starting at login, managing
+  parked folders, adding Paddock to your terminal and restoring your previous
+  setup. **PHP** is for installing and removing versions, choosing the
+  default, switching Xdebug on or off for a version and opening `php.ini`.
+
+<p align="center">
+  <img src="docs/images/main-devices-light.png" width="620" alt="The Devices area: the switch to share sites on this network, a QR code and the setup link for a device, and a tick for each shared site">
+</p>
 
 When something else holds ports 80 or 443, the menu names the program and
 offers to quit it. Paddock never fights another web server for its ports.
@@ -243,14 +264,15 @@ signing key built into the app before they are installed
 ([Sparkle](https://sparkle-project.org) does the work). An app you built
 yourself with `swift build` has no updater.
 
-### The Mail window
+### Mail
 
-Once the mail service is added, the menu gains a **Mail** row with the unread
-count. It opens a window listing the mail your apps sent to the catcher,
-newest first, updated as mail arrives.
+**Mail** in the source list shows the mail your apps sent to the catcher,
+newest first, updated as mail arrives. Once the mail service is added, the
+unread count is shown beside Mail in the source list, and the menu gains a
+**Mail (n unread)** row that opens it.
 
 <p align="center">
-  <img src="docs/images/mail-text-light.png" width="720" alt="The Mail window: a search field and caught messages on the left; the chosen message's headers, text, Mark Unread and Delete buttons and attachment on the right">
+  <img src="docs/images/mail-text-light.png" width="720" alt="Mail: a search field and caught messages on the left; the chosen message's headers, text, Mark Unread and Delete buttons and attachment on the right">
 </p>
 
 - Read a message as **HTML**, **Text** or **Source** (exactly as it arrived,
@@ -264,18 +286,18 @@ newest first, updated as mail arrives.
 - **Delete** removes the open message. **Clear…** deletes every caught
   message, after asking.
 
-The window needs the mail service running; when it isn't added or isn't
-running, the window says so and how to fix it. The mail service's Open button
-in Settings… → Services opens this window too. Mailpit's own web page is still
-there: `paddock service open mail`.
+Mail needs the mail service running; when it isn't added or isn't running, it
+says so and how to fix it. **Open** in the mail service's ⋯ menu in Services
+opens Mail too. Mailpit's own web page is still there:
+`paddock service open mail`.
 
-### The Databases window
+### Databases
 
-Once a PostgreSQL or MySQL service is added, the menu gains a **Databases** row.
-It opens a window on the databases that service holds:
+**Databases** in the source list browses the databases of a PostgreSQL or MySQL
+service you have added:
 
 <p align="center">
-  <img src="docs/images/databases-light.png" width="760" alt="The Databases window: a table filter and the services, databases and tables on the left; the users table's columns (with a JSON meta column) and rows on the right, with a row search, above a read-only SQL console">
+  <img src="docs/images/databases-light.png" width="760" alt="Databases: a table filter and the services, databases and tables on the left; the users table's columns (with a JSON meta column) and rows on the right, with a row search, above a read-only SQL console">
 </p>
 
 - **Services and databases** on the left: click one to see its tables and
@@ -304,24 +326,28 @@ It opens a window on the databases that service holds:
 - Reads still run in read-only transactions and the SQL console can't write.
   Row edits are individual, confirmed writes: each save checks that the row
   hasn't changed since it was read, and refuses rather than overwrite it.
-  Creating a database is still `paddock service create-db`.
+  Creating a database is `paddock service create-db`, or **Create Database…**
+  in a service's ⋯ menu in Services.
 
-The window needs the service running; when it isn't added or isn't running, the
-window says so. The same reads are in the CLI: `paddock db`.
+Databases needs the service running; when it isn't added or isn't running, it
+says so. The same reads are in the CLI: `paddock db`.
 
-### The Dumps window
+### Dumps
 
-**Dumps** in the menu opens a window that collects what your sites `dump()`.
+**Dumps** in the source list collects what your sites `dump()`.
 
 <p align="center">
-  <img src="docs/images/dumps-light.png" width="620" alt="The Dumps window: two dumps, each with its file and line, the request or command it came from, and the value as a foldable tree">
+  <img src="docs/images/dumps-light.png" width="620" alt="Dumps: two dumps, each with its file and line, the request or command it came from, and the value as a foldable tree">
 </p>
 
-- **While the window is open**, `dump()` and `dd()` in any site, and in `php`
-  run from the terminal, show here instead of in the page. Each says the file
-  and line it is on and the request or command it came from.
-- **Close the window** and they show in the page again, as before. Nothing is
-  left changed.
+- **From the first time Dumps is shown**, and while the main window stays
+  open, whichever area is in front, `dump()` and `dd()` in any site, and in
+  `php` run from the terminal, show here instead of in the page. Each says the
+  file and line it is on and the request or command it came from. New dumps
+  are counted beside Dumps in the source list.
+- The **Collect dumps** switch in Dumps stops and starts this. **Close the
+  main window** and collecting stops, and dumps show in the page again, as
+  before. Nothing is left changed.
 - Arrays and objects are a tree: click a chevron to fold or unfold. Values read
   exactly as VarDumper prints them in a terminal. **Copy** puts a dump on the
   pasteboard as that text.
@@ -336,15 +362,15 @@ to showing the dump in the page.
 
 Worth knowing:
 
-- A queue worker or other long-running command started **before** you opened
-  the window does not know about it; restart the task and its dumps arrive too.
+- A queue worker or other long-running command started **before** Dumps began
+  collecting does not know about it; restart the task and its dumps arrive too.
 - Port 9912 is the one `php artisan dump-server` uses. Only one of the two can
-  listen at a time; the window says so if the port is taken.
+  listen at a time; Dumps says so if the port is taken.
 - A project that sets `VAR_DUMPER_FORMAT` itself keeps its own choice.
 
-### The Logs window
+### Logs
 
-**Logs** in the menu opens every log in one place, grouped:
+**Logs** in the source list shows every log in one place, grouped:
 
 - **Paddock:** the daemon and the web server.
 - **PHP:** each version's errors and PHP-FPM's own log.
@@ -354,7 +380,7 @@ Worth knowing:
   first, then the most recently written (the newest 20).
 
 <p align="center">
-  <img src="docs/images/logs-light.png" width="760" alt="The Logs window: logs grouped on the left; a Laravel log on the right with a warning, and an error whose stack trace is unfolded">
+  <img src="docs/images/logs-light.png" width="760" alt="Logs: logs grouped on the left; a Laravel log on the right with a warning, and an error whose stack trace is unfolded">
 </p>
 
 - The chosen log shows from its end and **follows as it is written**: a new
@@ -365,7 +391,7 @@ Worth knowing:
 - **Pause** stops new lines arriving while you read; it catches up when you
   go on.
 - **Reveal in Finder** shows the file itself.
-- Open Log on a task or a service in Settings… opens this window at that log.
+- Open Log on a task or a service, in Tasks or Services, opens Logs at that log.
 
 Paddock only reads these files. It never rotates, clears or edits a site's
 own logs.
@@ -373,10 +399,11 @@ own logs.
 The pictures in this section are rendered from sample data by the app's own
 snapshot tool (`PaddockApp --snapshots <dir>`).
 
-### The Doctor
+### Doctor
 
-**Check a Site…** in the menu, or **Check** on a site in Settings → Sites, opens
-the Doctor window. It walks every step a request takes and says what it found:
+**Check a Site…**, a button in the main window's toolbar, and **Check** on a site's
+row in Sites both open Doctor. It walks every step a request takes and says what
+it found:
 
 - the daemon answers, and at this build;
 - ports 80 and 443 are free;
@@ -392,7 +419,7 @@ A failed row with a remedy carries the one command that fixes it; **Check again*
 list. One cause makes one red row: a stopped daemon does not paint every row red.
 
 <p align="center">
-  <img src="docs/images/doctor-light.png" width="560" alt="The Doctor window: a healthy secured site, every check passing, and the newest log line">
+  <img src="docs/images/doctor-light.png" width="560" alt="Doctor: a healthy secured site, every check passing, and the newest log line">
 </p>
 
 The same diagnosis is in the terminal with `paddock doctor [site]`, and an AI agent
@@ -422,7 +449,7 @@ take a site default to the one containing the current directory.
 
 | Command | What it does |
 |---|---|
-| `paddock lan on` | Share the sites ticked for the network (Settings… → Sites → Network). |
+| `paddock lan on` | Share the sites ticked for the network (Devices). |
 | `paddock lan off` | Stop sharing sites on the network. |
 | `paddock lan share [site]` | Tick one site for sharing. |
 | `paddock lan unshare [site]` | Stop sharing one site. |
@@ -440,10 +467,10 @@ do ports 80 and 443.
 
 1. Check the site works on the Mac first: open `https://<site>.test` there.
    A device sees exactly what the Mac sees, errors included.
-2. Turn sharing on and tick the site: **Settings… → Sites**, or
+2. Turn sharing on and tick the site: **Devices**, or
    `paddock lan on` and `paddock lan share <site>`.
 3. Note the setup address `paddock status` prints, such as
-   `http://192.168.1.20:8899/`. The QR button beside a shared site shows
+   `http://192.168.1.20:8899/`. The QR code in **Devices** shows
    the same address for a phone's camera. The port is 8899, or the next free
    one up to 8919; Paddock keeps it once chosen, because devices store it.
 
@@ -524,7 +551,7 @@ build to see front-end changes.
 
 #### When a device can't open a site
 
-Work down this list; each step rules out one layer. **Logs… → LAN listener**
+Work down this list; each step rules out one layer. **Logs → LAN listener**
 (or `paddock logs`) shows one line per request a device makes, which tells
 you how far it got.
 
@@ -667,7 +694,7 @@ A service's name is like `mail` or `postgres-18`. A version is a series such as
 
 ### Databases
 
-A read-only browser of the same databases, for the terminal; edits are in the window.
+A read-only browser of the same databases, for the terminal; edits are in the app.
 
 | Command | What it does |
 |---|---|
@@ -712,7 +739,7 @@ initializes and starts a service with working defaults. There are no forms.
 | `redis` | Redis (Valkey) | 9 | Valkey, a Redis-compatible server. Laravel's Redis client works unchanged. Bundled, so adding it needs no download. |
 | `storage` | Object Storage (S3) | 4 | SeaweedFS 4.17, S3-compatible. A `paddock` bucket is made for you; the key and secret are fixed, for development on this Mac only. |
 | `meilisearch` | Meilisearch | 1.57 | A random master key is generated per instance and shown in its `.env`. Search indexes are tied to the series. |
-| `mail` | Mail (Mailpit) | 1 | An SMTP catcher on port 1025 with a web page and API on port 8025. Paddock's [Mail window](#the-mail-window) reads from it. |
+| `mail` | Mail (Mailpit) | 1 | An SMTP catcher on port 1025 with a web page and API on port 8025. Paddock's [Mail](#mail) reads from it. |
 
 Every service:
 
@@ -723,7 +750,7 @@ Every service:
 - keeps its data through stop, restart, app updates, uninstall and remove,
   unless you explicitly ask to delete it.
 
-A site's `.env` is wired in one action too: **Write to .env…** in Settings → Services, or
+A site's `.env` is wired in one action too: **Write to .env…** in a service's ⋯ menu in Services, or
 `paddock env <name> [site]`, writes the service's keys into that site's `.env` and leaves
 every other line as it was. Keys the file already sets are updated in place. A missing,
 symlinked or non-UTF-8 `.env` is refused, never created, and no value is ever printed.
@@ -799,8 +826,8 @@ does. It opens no network port.
 | `status` | Whether Paddock is running, every site (name, URL, folder, PHP version, HTTPS), the installed PHP versions, and every service with its state, ports and `.env` lines, without the keys Paddock generated. |
 | `site` | One site and its tasks, by name or by any folder inside it. |
 | `doctor` | Every step between a request and a site, with the command that can fix each failed row. Read-only; the agent is told to suggest fixes, not run them. |
-| `logs_list`, `logs_read` | The logs the Logs window shows, and the last lines of one (up to 500, optionally only lines mentioning a word). |
-| `mail_list`, `mail_read` | The mail your applications sent, and one message's text and attachment names. Reading a message marks it read, as opening it in the Mail window does. |
+| `logs_list`, `logs_read` | The logs the Logs area shows, and the last lines of one (up to 500, optionally only lines mentioning a word). |
+| `mail_list`, `mail_read` | The mail your applications sent, and one message's text and attachment names. Reading a message marks it read, as opening it in Mail does. |
 
 **What an agent can change**
 
@@ -830,7 +857,7 @@ the same tool. `paddock mcp --read-only` leaves them all out.
 
 **Logs are passed on as they are.** `logs_read` gives an agent what your
 applications and tasks wrote, for every site, and that can include a token or
-a request's contents. Only logs the Logs window lists can be read, never a
+a request's contents. Only logs the Logs area lists can be read, never a
 file of the agent's choosing, and a site's log is read only if it really is
 inside that site's folder. If you would rather an agent saw no logs at all,
 use `paddock mcp --no-logs`.
@@ -918,7 +945,7 @@ Everything Paddock writes lives under
 paddock uninstall
 ```
 
-or Settings… → General → "Restore Previous Setup…" in the app. Either removes
+or Settings → General → "Restore Previous Setup…" in the app. Either removes
 Paddock's resolver, port 80/443 entry, login item and certificate trust, and
 puts your `.test` DNS setting back. Your sites and your services' data are
 kept. Then move `Paddock.app` to the Trash.
