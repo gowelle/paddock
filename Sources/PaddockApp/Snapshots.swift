@@ -28,6 +28,36 @@ enum Snapshots {
                 .tint(Theme.accent).environmentObject(sampleModel(.stopped))), CGSize(width: 888, height: 676)),
             ("main-devices", AnyView(DevicesView().background(Theme.ground).foregroundStyle(Theme.ink)
                 .tint(Theme.accent).environmentObject(overview)), CGSize(width: 888, height: 676)),
+            ("main-area-sites", AnyView(MainWindowView(area: .sites).environmentObject(overview).environmentObject(noMail)
+                .environmentObject(noDatabases).environmentObject(doctorModel(problems: false))
+                .environmentObject(logsModel(filter: "")).environmentObject(dumpsModel())), MainWindowView.size),
+            ("main-area-services", AnyView(MainWindowView(area: .services).environmentObject(overview).environmentObject(noMail)
+                .environmentObject(noDatabases).environmentObject(doctorModel(problems: false))
+                .environmentObject(logsModel(filter: "")).environmentObject(dumpsModel())), MainWindowView.size),
+            ("main-area-tasks", AnyView(MainWindowView(area: .tasks).environmentObject(overview).environmentObject(noMail)
+                .environmentObject(noDatabases).environmentObject(doctorModel(problems: false))
+                .environmentObject(logsModel(filter: "")).environmentObject(dumpsModel())), MainWindowView.size),
+            ("main-area-mail", AnyView(MainWindowView(area: .mail).environmentObject(overview).environmentObject(noMail)
+                .environmentObject(noDatabases).environmentObject(doctorModel(problems: false))
+                .environmentObject(logsModel(filter: "")).environmentObject(dumpsModel())), MainWindowView.size),
+            ("main-area-logs", AnyView(MainWindowView(area: .logs).environmentObject(overview).environmentObject(noMail)
+                .environmentObject(noDatabases).environmentObject(doctorModel(problems: false))
+                .environmentObject(logsModel(filter: "")).environmentObject(dumpsModel())), MainWindowView.size),
+            ("main-area-dumps", AnyView(MainWindowView(area: .dumps).environmentObject(overview).environmentObject(noMail)
+                .environmentObject(noDatabases).environmentObject(doctorModel(problems: false))
+                .environmentObject(logsModel(filter: "")).environmentObject(dumpsModel())), MainWindowView.size),
+            ("main-area-databases", AnyView(MainWindowView(area: .databases).environmentObject(overview).environmentObject(noMail)
+                .environmentObject(noDatabases).environmentObject(doctorModel(problems: false))
+                .environmentObject(logsModel(filter: "")).environmentObject(dumpsModel())), MainWindowView.size),
+            ("main-area-doctor", AnyView(MainWindowView(area: .doctor).environmentObject(overview).environmentObject(noMail)
+                .environmentObject(noDatabases).environmentObject(doctorModel(problems: false))
+                .environmentObject(logsModel(filter: "")).environmentObject(dumpsModel())), MainWindowView.size),
+            ("main-area-settings", AnyView(MainWindowView(area: .settings).environmentObject(overview).environmentObject(noMail)
+                .environmentObject(noDatabases).environmentObject(doctorModel(problems: false))
+                .environmentObject(logsModel(filter: "")).environmentObject(dumpsModel())), MainWindowView.size),
+            ("main-area-devices", AnyView(MainWindowView(area: .devices).environmentObject(overview).environmentObject(noMail)
+                .environmentObject(noDatabases).environmentObject(doctorModel(problems: false))
+                .environmentObject(logsModel(filter: "")).environmentObject(dumpsModel())), MainWindowView.size),
             ("main-window", AnyView(MainWindowView().environmentObject(overview).environmentObject(noMail)
                 .environmentObject(noDatabases).environmentObject(doctorModel(problems: false))
                 .environmentObject(logsModel(filter: "")).environmentObject(dumpsModel())), MainWindowView.size),

@@ -83,9 +83,13 @@ struct MainWindowView: View {
             .background(Theme.sidebar)
             .navigationSplitViewColumnWidth(min: 190, ideal: 212, max: 260)
         } detail: {
-            AreaView(area: area, open: { area = $0 })
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .background(Theme.ground)
+            // Each area gets exactly the room beside the source list, as a window of its own would give it. A
+            // table asks for more height than there is; left to choose, it pushes the area's top out of view.
+            GeometryReader { proxy in
+                AreaView(area: area, open: { area = $0 })
+                    .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
+            }
+            .background(Theme.ground)
         }
         .navigationTitle("Paddock")
         .navigationSubtitle(model.statusLine)
