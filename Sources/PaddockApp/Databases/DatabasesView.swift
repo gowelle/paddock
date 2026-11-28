@@ -15,7 +15,8 @@ struct DatabasesView: View {
         VStack(spacing: 0) {
             HSplitView {
                 DatabaseSidebar()
-                    .frame(minWidth: 230, idealWidth: 270, maxWidth: 380, maxHeight: .infinity)
+                    // No wider than leaves the table pane its 520 beside the main window's source list.
+                    .frame(minWidth: 230, idealWidth: 250, maxWidth: 300, maxHeight: .infinity)
                 VSplitView {
                     DatabaseTablePane()
                         .frame(minWidth: 520, minHeight: 220, maxHeight: .infinity)

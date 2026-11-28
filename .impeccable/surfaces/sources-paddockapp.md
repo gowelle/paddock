@@ -20,7 +20,8 @@ features (sharing, device setup, services) had no home. Chosen card: Graphite.
 THESIS: One Paddock window where everything it runs has a home, drawn like the Mac utilities of the Intel era.
 It refuses both the scattered menu-plus-six-windows arrangement and the stock white sidebar-and-cards settings window.
 
-OWN-WORLD: Graphite chrome: a cool grey unified toolbar, a paler blue-grey source list, white tables ruled in
+OWN-WORLD: Graphite chrome: a cool grey unified toolbar, the system's own source list (amended after the finish
+review: a custom ground made its labels unreadable in some window states), white tables ruled in
 grey hairlines, one aqua-blue for selection and links. Status is a lozenge: a pill with bold white text, green
 running, red broken, grey stopped. Compact system text; no display face.
 
@@ -28,7 +29,8 @@ STORY: The developer opens Paddock, reads the state of everything at once, goes 
 list, and fixes what is broken where it is shown.
 
 FIRST VIEWPORT: An 1100 by 720 window. Toolbar: title, "Running", Check a site, Stop. Source list (212 wide):
-Overview, Sites, Services, Tasks; Mail, Logs, Dumps, Databases; Devices, Doctor; Settings at the foot.
+Overview, Sites, Services, Tasks; Mail, Logs, Dumps, Databases; Devices, Doctor; Settings as the last row
+(a real list row, so the keyboard reaches it; amended after the finish review).
 Content: "Overview" with counts, a row of status lozenges, a running bar, the Sites table left, Services right.
 Primary action: the toolbar's Stop/Start.
 

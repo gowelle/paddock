@@ -63,7 +63,6 @@ struct MainWindowView: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var doctor: DoctorModel
     @SwiftUI.State var area: MainArea = .overview
-    @Environment(\.controlActiveState) private var activeState
 
     var body: some View {
         NavigationSplitView {
@@ -71,10 +70,9 @@ struct MainWindowView: View {
                 ForEach(Array(MainArea.groups.enumerated()), id: \.offset) { _, group in
                     Section {
                         ForEach(group.areas) { item in
+                            // No colour of Paddock's on a row: the system draws the label for every state of
+                            // the row and the window (selected, focus elsewhere, inactive), and gets each right.
                             Label(item.title, systemImage: item.symbol)
-                                // Ink on the source list's own ground in every window state; white only
-                                // on the emphasised selection of an active window.
-                                .foregroundStyle(item == area && activeState != .inactive ? Theme.onAccent : Theme.ink)
                                 .badge(badge(for: item))
                                 .tag(item)
                         }
@@ -83,9 +81,8 @@ struct MainWindowView: View {
                     }
                 }
             }
+            // The system's own source list, material and all, for the same reason.
             .listStyle(.sidebar)
-            .scrollContentBackground(.hidden)
-            .background(Theme.sidebar)
             // No wider than leaves the widest area (Databases, 860) its room at the window's minimum width.
             .navigationSplitViewColumnWidth(min: 190, ideal: 212, max: 220)
         } detail: {

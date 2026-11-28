@@ -10,8 +10,6 @@ enum Theme {
     static let ground = dynamic(light: 0xECEEF2, dark: 0x1E2126)
     /// Tables, text wells and the menu: white in light, a lifted graphite in dark.
     static let surface = dynamic(light: 0xFFFFFF, dark: 0x2A2E35)
-    /// The source list: a bluer grey than the ground, so the two read as separate planes.
-    static let sidebar = dynamic(light: 0xDDE2E9, dark: 0x24282E)
     /// Hairlines between rows and round panels.
     static let line = dynamic(light: 0xC6CCD5, dark: 0x3D434C)
     /// Control edges and the stopped status ring.
