@@ -33,7 +33,7 @@ struct DatabasesView: View {
         }
         .frame(minWidth: 860, minHeight: 540)
         .foregroundStyle(Theme.ink)
-        .tint(Theme.honeyText)
+        .tint(Theme.accentText)
         .background(Theme.ground)
         // The service list comes from the daemon's status, so both are read while the window shows.
         .background(VisibilityReporter { visible in
@@ -182,13 +182,13 @@ private struct ServiceRow: View {
             Spacer(minLength: 6)
             Text(verbatim: service.isRunning ? "\(service.port)" : "Stopped")
                 .font(.caption)
-                .foregroundStyle(selected ? Theme.onHoney : Theme.inkMuted)
+                .foregroundStyle(selected ? Theme.onAccent : Theme.inkMuted)
         }
         .padding(.horizontal, 7)
         .padding(.vertical, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .foregroundStyle(selected ? Theme.onHoney : Theme.ink)
-        .background(RoundedRectangle(cornerRadius: 4).fill(selected ? Theme.honey : Color.clear))
+        .foregroundStyle(selected ? Theme.onAccent : Theme.ink)
+        .background(RoundedRectangle(cornerRadius: 4).fill(selected ? Theme.accent : Color.clear))
         .contentShape(Rectangle())
         .padding(.horizontal, 5)
     }
@@ -204,7 +204,7 @@ private struct SidebarRow: View {
             Image(systemName: symbol)
                 .font(.system(size: 10))
                 .frame(width: 14)
-                .foregroundStyle(selected ? Theme.onHoney : Theme.inkMuted)
+                .foregroundStyle(selected ? Theme.onAccent : Theme.inkMuted)
             Text(title)
                 .lineLimit(1)
                 .truncationMode(.middle)
@@ -213,8 +213,8 @@ private struct SidebarRow: View {
         .padding(.horizontal, 7)
         .padding(.vertical, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .foregroundStyle(selected ? Theme.onHoney : Theme.ink)
-        .background(RoundedRectangle(cornerRadius: 4).fill(selected ? Theme.honey : Color.clear))
+        .foregroundStyle(selected ? Theme.onAccent : Theme.ink)
+        .background(RoundedRectangle(cornerRadius: 4).fill(selected ? Theme.accent : Color.clear))
         .contentShape(Rectangle())
         .padding(.horizontal, 5)
     }
@@ -488,7 +488,7 @@ private struct DatabaseRowsGrid: View {
                         if columns[index].isKey {
                             Image(systemName: "key.fill")
                                 .font(.system(size: 8))
-                                .foregroundStyle(Theme.honeyText)
+                                .foregroundStyle(Theme.accentText)
                         }
                         Text(columns[index].name)
                             .fontWeight(.semibold)
@@ -594,7 +594,7 @@ private struct DatabaseRowsGrid: View {
                     } label: {
                         Image(systemName: "circle.slash")
                             .font(.system(size: 9))
-                            .foregroundStyle(editor.draft.isNull(column.name) ? Theme.honeyText : Theme.inkMuted)
+                            .foregroundStyle(editor.draft.isNull(column.name) ? Theme.accentText : Theme.inkMuted)
                     }
                     .buttonStyle(.plain)
                     .help(editor.draft.isNull(column.name) ? "Give this field a value" : "Set this field to NULL")
@@ -645,7 +645,7 @@ private struct DatabaseRowsGrid: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Image(systemName: "curlybraces")
                         .font(.system(size: 9, weight: .semibold))
-                        .foregroundStyle(Theme.honeyText)
+                        .foregroundStyle(Theme.accentText)
                 }
                 .font(.system(.caption, design: .monospaced))
                 .padding(.horizontal, 4)
@@ -817,7 +817,7 @@ private struct DatabaseRowsGrid: View {
             .padding(.horizontal, 4)
             .padding(.vertical, 2)
             .background(RoundedRectangle(cornerRadius: 4).fill(Theme.surface))
-            .overlay(RoundedRectangle(cornerRadius: 4).stroke(Theme.honey))
+            .overlay(RoundedRectangle(cornerRadius: 4).stroke(Theme.accent))
             .focused($focus, equals: column.name)
             .onSubmit { submitInline(editor) }
             .onExitCommand { editor.onCancel() }
@@ -884,7 +884,7 @@ private struct JSONCell: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "curlybraces")
                     .font(.system(size: 9, weight: .semibold))
-                    .foregroundStyle(Theme.honeyText)
+                    .foregroundStyle(Theme.accentText)
                     .fixedSize()
             }
             .font(.system(.caption, design: .monospaced))

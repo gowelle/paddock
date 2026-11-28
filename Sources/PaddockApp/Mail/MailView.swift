@@ -27,7 +27,7 @@ struct MailView: View {
         }
         .frame(minWidth: 760, minHeight: 440)
         .foregroundStyle(Theme.ink)
-        .tint(Theme.honeyText)
+        .tint(Theme.accentText)
         .background(Theme.ground)
         // The mail service's state comes from the daemon's status, so both are read while the window shows.
         .background(VisibilityReporter { visible in
@@ -111,7 +111,7 @@ private struct MailRow: View {
         HStack(alignment: .top, spacing: 8) {
             // Unread: a honey dot with its darker edge. Read: the same space, empty.
             Circle()
-                .fill(message.read ? Color.clear : Theme.honey)
+                .fill(message.read ? Color.clear : Theme.accent)
                 .overlay(Circle().strokeBorder(message.read ? Color.clear : edge, lineWidth: 2))
                 .frame(width: 8, height: 8)
                 .padding(.top, 5)
@@ -128,7 +128,7 @@ private struct MailRow: View {
                     if let created = message.created {
                         Text(MailFormat.listTime(created))
                             .font(.caption)
-                            .foregroundStyle(selected ? Theme.onHoney : Theme.inkMuted)
+                            .foregroundStyle(selected ? Theme.onAccent : Theme.inkMuted)
                     }
                 }
                 Text(message.subject.isEmpty ? "(No subject)" : message.subject)
@@ -137,7 +137,7 @@ private struct MailRow: View {
                 if !message.snippet.isEmpty {
                     Text(message.snippet)
                         .font(.caption)
-                        .foregroundStyle(selected ? Theme.onHoney : Theme.inkMuted)
+                        .foregroundStyle(selected ? Theme.onAccent : Theme.inkMuted)
                         .lineLimit(2)
                 }
             }
@@ -145,13 +145,13 @@ private struct MailRow: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .foregroundStyle(selected ? Theme.onHoney : Theme.ink)
-        .background(selected ? Theme.honey : Color.clear)
+        .foregroundStyle(selected ? Theme.onAccent : Theme.ink)
+        .background(selected ? Theme.accent : Color.clear)
         .contentShape(Rectangle())
     }
 
     /// On the honey of a selected row the dot's edge is the row's own text colour.
-    private var edge: Color { selected ? Theme.onHoney : Theme.honeyText }
+    private var edge: Color { selected ? Theme.onAccent : Theme.accentText }
 }
 
 /// The message being read: who and when, the ways to look at it, and its attachments.

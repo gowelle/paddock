@@ -24,7 +24,7 @@ struct AboutView: View {
         .padding(20)
         .frame(width: 560, height: 500)
         .foregroundStyle(Theme.ink)
-        .tint(Theme.honeyText)
+        .tint(Theme.accentText)
         .background(Theme.ground)
     }
 

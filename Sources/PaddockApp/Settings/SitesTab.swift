@@ -29,7 +29,7 @@ struct SitesTab: View {
             Table(model.sites) {
                 TableColumn("Site") { site in
                     Link(site.host, destination: URL(string: site.url) ?? URL(fileURLWithPath: site.path))
-                        .foregroundStyle(Theme.honeyText)
+                        .foregroundStyle(Theme.accentText)
                 }
                 TableColumn("Secure") { site in
                     Toggle("", isOn: Binding(
@@ -39,7 +39,7 @@ struct SitesTab: View {
                         }))
                         .labelsHidden()
                         .toggleStyle(.checkbox)
-                        .tint(Theme.pasture)
+                        .tint(Theme.ok)
                         .disabled(model.isBusy(.secure(site: site.name)) || model.isBusy(.unsecure(site: site.name)))
                 }
                 .width(60)
@@ -89,7 +89,7 @@ struct SitesTab: View {
                 set: { on in Task { await model.perform(.lanSite(site: site.name, enabled: on)) } }))
                 .labelsHidden()
                 .toggleStyle(.checkbox)
-                .tint(Theme.pasture)
+                .tint(Theme.ok)
                 .disabled(model.isBusy(.lanSite(site: site.name, enabled: true))
                           || model.isBusy(.lanSite(site: site.name, enabled: false)))
                 .help("Share \(site.host) with devices on this network")

@@ -51,7 +51,7 @@ struct DumpsView: View {
         }
         .frame(minWidth: 520, minHeight: 360)
         .foregroundStyle(Theme.ink)
-        .tint(Theme.honeyText)
+        .tint(Theme.accentText)
         .background(Theme.ground)
         // Listening lasts as long as the window is open (not only while it is in front): closing it is what
         // sends dumps back to the page.
@@ -141,7 +141,7 @@ private struct DumpNodeView: View {
     private func line(_ text: String) -> some View {
         Text(verbatim: text)
             .font(.system(.caption, design: .monospaced))
-            .foregroundStyle(node.kind == .ellipsis ? Theme.inkMuted : (node.kind == .string ? Theme.pasture : Theme.ink))
+            .foregroundStyle(node.kind == .ellipsis ? Theme.inkMuted : (node.kind == .string ? Theme.ok : Theme.ink))
             .textSelection(.enabled)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)

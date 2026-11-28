@@ -1858,3 +1858,83 @@ extension AppModelTests {
         XCTAssertEqual(model.serviceNotice, "MySQL 8.4 now runs 8.4.7.")
     }
 }
+
+/// What the main window's Overview says about everything Paddock runs.
+@MainActor
+final class AppModelOverviewTests: XCTestCase {
+    private func task(_ name: String, _ state: TaskState) -> TaskStatus {
+        TaskStatus(name: name, run: "php artisan \(name)", state: state, restartOnChange: true, logPath: "/l/\(name).log",
+                   warning: nil)
+    }
+
+    private func model(sites: [Site], services: [ServiceStatus] = [], running: Bool = true) async -> AppModel {
+        let status = EngineStatus(running: running, blockedBy: [], sites: sites, installedPHP: [v85], defaultPHP: v85,
+                                  processes: [:], resolverInstalled: true, trustEnabled: true, dnsRunning: true,
+                                  portHelperInstalled: true, services: services)
+        let model = AppModel(client: FakeClient { _ in .ok(status) })
+        await model.refresh()
+        return model
+    }
+
+    func testASiteIsBrokenWhenOneOfItsTasksCrashedAndSaysWhich() async {
+        let tasks = SiteTasksStatus(approval: .approved,
+                                    tasks: [task("queue", .crashed(reason: "exit 1")), task("scheduler", .running(pid: 7))],
+                                    pending: [], pendingHash: nil, notice: nil)
+        let model = await model(sites: [
+            Site(name: "blog", path: "/p/blog", kind: .parked, secured: true, php: v85, pinned: false),
+            Site(name: "shop", path: "/p/shop", kind: .parked, secured: true, php: v85, pinned: false, tasks: tasks),
+        ])
+        XCTAssertEqual(model.overviewSites, [
+            OverviewItem(kind: .site, title: "blog.test", state: .running),
+            OverviewItem(kind: .site, title: "shop.test", detail: "queue stopped", state: .broken),
+        ])
+        XCTAssertEqual(model.overviewTasks, [
+            OverviewItem(kind: .task, title: "queue · shop.test", detail: "stopped", state: .broken),
+            OverviewItem(kind: .task, title: "scheduler · shop.test", state: .running),
+        ])
+        XCTAssertEqual(model.overviewItems.first { $0.state == .broken }?.label, "shop.test · queue stopped")
+        XCTAssertEqual(model.overviewTally, OverviewTally(running: 2, broken: 2, stopped: 0))
+        XCTAssertEqual(model.overviewSummary, "2 sites · 2 tasks")
+    }
+
+    func testEveryServiceStateHasAnOverviewState() async {
+        let states: [(ServiceState, OverviewItem.State, String?)] = [
+            (.running, .running, nil), (.starting, .stopped, "starting"), (.stopped, .stopped, "stopped"),
+            (.crashed, .broken, "crashed"), (.portInUse(holder: "Herd"), .broken, "port in use"),
+            (.unavailable(reason: "gone"), .broken, "unavailable"),
+        ]
+        let services = states.enumerated().map { index, entry in
+            ServiceStatus(id: "s\(index)", name: "S\(index)", kind: "k", version: "1", displayName: "S\(index)",
+                          state: entry.0, ports: [:], env: [], openURL: nil, dataPath: "/d", autostart: true, mainPort: nil)
+        }
+        let model = await model(sites: [], services: services)
+        XCTAssertEqual(model.overviewServices.map(\.state), states.map(\.1))
+        XCTAssertEqual(model.overviewServices.map(\.detail), states.map(\.2))
+        XCTAssertEqual(model.overviewSummary, "6 services")
+    }
+
+    func testTasksThatAreNotRunningSayWhy() async {
+        let tasks = SiteTasksStatus(approval: .needsApproval,
+                                    tasks: [task("a", .waitingForApproval), task("b", .starting), task("c", .stopping),
+                                            task("d", .stopped(reason: nil)), task("e", .alreadyRunning(pid: 3))],
+                                    pending: [], pendingHash: nil, notice: nil)
+        let model = await model(sites: [Site(name: "shop", path: "/p/shop", kind: .parked, secured: false, php: v85,
+                                             pinned: false, tasks: tasks)])
+        XCTAssertEqual(model.overviewTasks.map(\.detail), ["needs approval", "starting", "stopping", "stopped", nil])
+        XCTAssertEqual(model.overviewTasks.map(\.state), [.stopped, .stopped, .stopped, .stopped, .running])
+        XCTAssertEqual(model.overviewSites.map(\.state), [.running], "a waiting task is not a broken site")
+    }
+
+    func testAStoppedPaddockShowsItsSitesAsStoppedAndAnEmptyOneSaysSo() async {
+        let stopped = await model(sites: [Site(name: "blog", path: "/p/blog", kind: .parked, secured: false, php: v85,
+                                               pinned: false)], running: false)
+        XCTAssertEqual(stopped.overviewSites.map(\.state), [.stopped])
+        XCTAssertEqual(stopped.overviewSummary, "1 site")
+
+        let empty = await model(sites: [])
+        XCTAssertTrue(empty.overviewItems.isEmpty)
+        XCTAssertEqual(empty.overviewSummary, "Nothing yet")
+        XCTAssertEqual(empty.overviewTally.fractions.running, 0)
+        XCTAssertEqual(OverviewTally(running: 3, broken: 1, stopped: 0).fractions.running, 0.75)
+    }
+}

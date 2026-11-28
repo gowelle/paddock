@@ -36,6 +36,17 @@ struct PaddockApp: App {
         }
         .menuBarExtraStyle(.window)
 
+        Window("Paddock", id: MainWindowView.windowID) {
+            MainWindowView()
+                .environmentObject(model)
+                .environmentObject(mail)
+                .environmentObject(logs)
+                .environmentObject(dumps)
+                .environmentObject(databases)
+                .environmentObject(doctor)
+        }
+        .defaultSize(MainWindowView.size)
+
         Window("Mail", id: MailView.windowID) {
             MailView()
                 .environmentObject(model)
@@ -117,7 +128,7 @@ struct LicenseAcceptanceView: View {
         .padding(20)
         .frame(width: 640)
         .foregroundStyle(Theme.ink)
-        .tint(Theme.honeyText)
+        .tint(Theme.accentText)
         .background(Theme.ground)
     }
 }

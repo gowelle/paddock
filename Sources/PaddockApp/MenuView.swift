@@ -41,6 +41,11 @@ struct MenuContentView: View {
             StatusHeader()
             MenuDivider()
 
+            MenuRow("Open Paddock") {
+                activateApp()
+                openWindow(id: MainWindowView.windowID)
+            }
+
             SubmenuRow(title: "Sites", isEnabled: !model.sites.isEmpty) { siteItems }
             SubmenuRow(title: model.phpMenuTitle, isEnabled: !model.installedPHP.isEmpty) { phpItems }
             if mail.isAdded {
@@ -253,13 +258,13 @@ private struct MenuRowStyle: ButtonStyle {
         var body: some View {
             let highlighted = isEnabled && (hovering || configuration.isPressed)
             configuration.label
-                .foregroundStyle(highlighted ? Theme.onHoney
+                .foregroundStyle(highlighted ? Theme.onAccent
                                  : isEnabled ? Theme.ink : Theme.inkMuted.opacity(0.6))
                 .padding(.horizontal, 7)
                 .padding(.vertical, 3)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(RoundedRectangle(cornerRadius: 4)
-                    .fill(highlighted ? Theme.honey : Color.clear))
+                    .fill(highlighted ? Theme.accent : Color.clear))
                 .contentShape(Rectangle())
                 .padding(.horizontal, 5)
                 .onHover { hovering = $0 }
