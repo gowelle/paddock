@@ -91,6 +91,7 @@ struct MainWindowView: View {
             GeometryReader { proxy in
                 AreaView(area: area, open: { area = $0 })
                     .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
+                    .environment(\.openArea, { area = $0 })
             }
             // Ink for the areas only: the source list keeps the system's own colours, so a selected row's
             // label turns white on the selection as it should.
