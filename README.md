@@ -70,6 +70,8 @@ you a question Paddock could answer itself.
   - [The Logs window](#the-logs-window)
   - [The Doctor](#the-doctor)
 - [The `paddock` CLI](#the-paddock-cli)
+  - [Sites](#sites)
+  - [Sites on your network](#sites-on-your-network)
 - [Services](#services)
 - [Site tasks and `paddock.json`](#site-tasks-and-paddockjson)
 - [Using Paddock from an AI agent](#using-paddock-from-an-ai-agent)
@@ -99,6 +101,7 @@ you a question Paddock could answer itself.
 | **A Dumps window** | While it is open, `dump()` and `dd()` from every site and from `php` in the terminal show in Paddock instead of in the page. Close it and they show where they always did. |
 | **A Logs window** | Paddock's logs, each service's, each site task's and each site's own `storage/logs`, in one window that follows them as they are written. Laravel errors fold their stack traces. |
 | **A Doctor** | One command, one window or one MCP tool that walks the whole path to a site — daemon, ports, DNS, web server, PHP, certificate, the HTTP answer and the newest log error — and names the command that fixes each failure where one exists. |
+| **Sites on your network** | Tick a site and a phone, tablet or second computer on the same network opens it at its own address, `https://<site>.test`, with the same certificate and live updates as on the Mac. Off by default; only the sites you pick are reachable, with no login. |
 | **A Mail window** | Read the mail your apps send, caught locally: HTML, plain text and source, with attachments. Remote content stays blocked until you ask for it. |
 | **A Databases window** | Browse and edit the PostgreSQL and MySQL services you added: their databases, tables, columns and rows, with one read-only SQL statement beside them. |
 | **A native menu-bar app** | Start and stop, open sites, switch PHP versions, manage services and tasks. No configuration forms. |
@@ -206,7 +209,10 @@ General, PHP, Sites, Services and Tasks.
   <img src="docs/images/settings-tasks-running-light.png" width="420" alt="The Tasks tab: a site's queue, scheduler and websocket tasks with their state">
 </p>
 
-- **Sites:** open a site, secure it with a checkbox, pin its PHP version.
+- **Sites:** open a site, secure it with a checkbox, pin its PHP version, and
+  tick the sites other devices on your network can open. The network switch
+  above the table shows where a device sets itself up, and a QR button beside
+  a shared site puts that page on a phone.
 - **PHP:** install and remove versions, choose the default, switch Xdebug on
   or off for a version, open `php.ini`.
 - **Services:** add, start, stop, restart and remove services, copy or
@@ -406,6 +412,139 @@ take a site default to the one containing the current directory.
 | `paddock unsecure [site]` | Serve a site over plain HTTP. |
 | `paddock trust` | Make macOS trust Paddock's certificate for HTTPS sites. |
 | `paddock open [site]` | Open a site in the browser. |
+
+### Sites on your network
+
+| Command | What it does |
+|---|---|
+| `paddock lan on` | Share the sites ticked for the network (Settings… → Sites → Network). |
+| `paddock lan off` | Stop sharing sites on the network. |
+| `paddock lan share [site]` | Tick one site for sharing. |
+| `paddock lan unshare [site]` | Stop sharing one site. |
+
+A device opens a shared site at the address the Mac uses for it,
+`https://<site>.test`, so links, logins, cookies and websockets behave as
+they do on the Mac and nothing in the app or its `.env` changes.
+
+There is no login, so share only on a network you trust. The listener is not
+an open proxy: it reaches the shared sites and nothing else. Services,
+databases, Mail, dumps and the daemon's control socket stay loopback-only, as
+do ports 80 and 443.
+
+#### On the Mac
+
+1. Check the site works on the Mac first: open `https://<site>.test` there.
+   A device sees exactly what the Mac sees, errors included.
+2. Turn sharing on and tick the site: **Settings… → Sites**, or
+   `paddock lan on` and `paddock lan share <site>`.
+3. Note the setup address `paddock status` prints, such as
+   `http://192.168.1.20:8899/`. The QR button beside a shared site shows
+   the same address for a phone's camera. The port is 8899, or the next free
+   one up to 8919; Paddock keeps it once chosen, because devices store it.
+
+#### On an iPhone or iPad
+
+Do this once per device. The device must be on the same Wi-Fi network as the
+Mac. Open the setup address **in Safari**: other browsers on iOS cannot
+install a certificate.
+
+1. **Download the certificate.** Tap **Install Paddock's certificate** on the
+   setup page, then **Allow**.
+2. **Install the profile.** Settings › General › VPN & Device Management ›
+   tap the downloaded profile › **Install**. It is listed there as a
+   configuration profile afterwards. "Not Verified" beside it is normal for
+   a private certificate.
+3. **Switch the certificate on.** Settings › General › About, scroll to the
+   bottom › **Certificate Trust Settings** › switch on **Paddock Local
+   Authority - Root**. This is a different screen from step 2 and the one
+   most often missed: until it is on, every site fails to open even though
+   the profile shows as installed.
+4. **Point the Wi-Fi proxy at Paddock.** Settings › Wi-Fi › the ⓘ beside the
+   network › Configure Proxy › **Automatic**, and enter the address the setup
+   page gives, such as `http://192.168.1.20:8899/proxy.pac`. Save.
+5. Open `https://<site>.test` in Safari.
+
+#### On Android
+
+1. Open the setup address and download the certificate.
+2. Settings › Security › Encryption & credentials › Install a certificate ›
+   **CA certificate**, and pick the downloaded file.
+3. Settings › Wi-Fi › the network › edit › Proxy › **Auto-config**, and enter
+   the address the setup page gives as the PAC URL.
+4. Open `https://<site>.test` in Chrome.
+
+#### What the proxy setting does
+
+The address in step 4 is a small rules file. It sends the shared sites, and
+only those, through the Mac; everything else on the device connects as
+before. If the Mac is asleep or sharing is off, the shared sites stop
+opening and nothing else on the device is affected.
+
+The setting belongs to one Wi-Fi network and holds the Mac's address as a
+number. If the Mac gets a new address from the router, or you move to
+another network, open the setup address again from `paddock status` and
+enter the new rules address. Giving the Mac a fixed address in the router
+avoids this.
+
+The certificate is installed once and covers every site. A site shared
+later is added to the rules file; if the device does not pick it up, turn
+its Wi-Fi off and on so it reads the file again.
+
+#### Hot reload on a device
+
+A shared, secured Laravel site's Vite dev server works on the device too,
+with no change to the project.
+
+- While sharing is on, Paddock keeps a Valet-style folder at
+  `~/.config/valet` holding the site's certificate. Laravel's Vite plugin
+  finds it by itself, so `vite` serves `https://<site>.test:5173` instead of
+  a loopback address no device can reach.
+- The listener lets a device open that one host and port for as long as the
+  site's `public/hot` file announces it and the program listening there was
+  started in the site's folder. A leftover hot file, or one naming a port
+  another program holds, opens nothing. It never opens a port that belongs
+  to Paddock, a service or a site task, whatever that file says.
+- **Start (or restart) the dev server after turning sharing on**, so it picks
+  the certificate up.
+- The project folder must be named after the site (`blog` for
+  `blog.test`): the plugin derives the address from the folder.
+- The certificate lasts twelve hours and Vite reads it at start. If hot
+  reload stops after a long session, restart the dev server.
+- Paddock leaves `~/.config/valet` alone when Valet itself made it or has
+  been installed into it since. When sharing is turned off it removes only
+  what it made: its links, its marker and its own `config.json`.
+
+Without a dev server running, a device shows the built assets: run the
+build to see front-end changes.
+
+#### When a device can't open a site
+
+Work down this list; each step rules out one layer. **Logs… → LAN listener**
+(or `paddock logs`) shows one line per request a device makes, which tells
+you how far it got.
+
+| What you see | What it means | What to do |
+|---|---|---|
+| The site fails on the Mac too | The app, not sharing. An app that picks a tenant or channel by host name answers 404 when that name is not the one it expects | Fix it on the Mac; the device follows |
+| The setup address does not open on the device | The device cannot reach the Mac | Same Wi-Fi network? Guest networks often keep devices apart. Is the address the one `paddock status` prints now? If the macOS firewall is on, it may need to allow incoming connections for Paddock |
+| The log shows the device fetching `/` and `/paddock-ca.crt` but no `CONNECT` lines | The proxy is not set, or is set on another Wi-Fi network | Redo the proxy step; check the rules address ends in `/proxy.pac` |
+| The log shows `CONNECT <site>.test:443` lines, yet the page will not load ("server could not be reached", or a privacy warning) | The device reaches Paddock and refuses its certificate | iPhone: the trust switch in **Certificate Trust Settings** is off, or the profile was never installed. Android: install it as a **CA certificate** |
+| The page says "This site isn't shared from Paddock." | The site is not ticked for sharing | `paddock lan share <site>` |
+| The log shows `403` | The device asked for something that is not a shared site: another host, or a port no site uses | Nothing to fix unless it is a dev server; see hot reload above |
+| The page loads without styles or scripts, or never updates | The site is in dev mode and its dev server is on a loopback address | Restart the dev server after sharing is on; see hot reload above |
+| Images or files fail while the page itself loads | Their addresses point at a service on this Mac, such as object storage at `http://127.0.0.1:8333`. Services are never shared, and a loopback address means the device itself | Serve those files from the site (Laravel's `public` disk) while testing on a device |
+| It worked yesterday and not today | The Mac's address changed | Enter the new rules address from `paddock status` |
+
+From the Mac, this checks the listener end to end without a device:
+
+```sh
+curl -x http://<mac-address>:8899 \
+  --cacert "$HOME/Library/Application Support/Paddock/caddy/pki/authorities/local/root.crt" \
+  -o /dev/null -w '%{http_code}\n' https://<site>.test/
+```
+
+A `200` there with a device still failing means the remaining problem is on
+the device: the certificate or the proxy setting.
 
 ### PHP
 
@@ -718,8 +857,9 @@ flowchart LR
     C -- "paddock.json proxy paths" --> T["Site tasks<br>e.g. Reverb"]
 ```
 
-- **Caddy** listens only on two owner-only Unix sockets (`http.sock` and
-  `https.sock`), never on a network port.
+- **Caddy** listens only on owner-only Unix sockets (`http.sock`,
+  `https.sock`, and `lan.sock` and `lan-http.sock` while sharing is on), never on a network port
+  by itself.
 - **`paddock-ports`**, registered with launchd during the one-password setup,
   receives the already-open loopback ports 80 and 443 from launchd and forwards
   each connection to Caddy's sockets. Nothing runs as root at runtime.
@@ -729,6 +869,13 @@ flowchart LR
 - **A supervisor** keeps PHP-FPM, Caddy, services and site tasks alive:
   restart with backoff on crashes, clean shutdown, bounded logs, and leftovers
   reclaimed after a daemon crash.
+- **LAN sharing** adds one listener on a high port, bound to all interfaces:
+  `paddockd lan-proxy`, a second process of the daemon's own program. It is
+  a proxy that dials no network host. A request for a `.test` name on the
+  HTTP or HTTPS port is copied to `lan-http.sock` or `lan.sock`, on which
+  Caddy serves only the ticked sites, exactly as on the Mac's own sockets;
+  anything else is refused. It also serves the setup page, the proxy rules
+  and the public root certificate.
 
 The daemon and the port helper run in the background, started at login. The
 menu-bar app is only a window onto them and can stay closed.
@@ -756,6 +903,7 @@ Everything Paddock writes lives under
 | `PADDOCK_HTTP_PORT` | Override the HTTP port (default `80`). |
 | `PADDOCK_HTTPS_PORT` | Override the HTTPS port (default `443`). |
 | `PADDOCK_DNS_PORT` | Override the DNS responder port (default `53535`). |
+| `PADDOCK_LAN_PORT` | Override the port the LAN listener takes (default `8899`, then 8899–8919). |
 | `PADDOCK_RESOURCES` | Override where bundled binaries (Caddy, PHP, …) are found. |
 | `PADDOCK_OPEN_COMMAND` | Override the browser opener used by `paddock open` (used by tests). |
 
@@ -857,7 +1005,7 @@ Sources/
   PaddockCore/    The engine, daemon logic, services, tasks, web stack and IPC.
   paddock/        The `paddock` command-line tool (ArgumentParser subcommands).
   paddockd/       The background daemon.
-  paddock-ports/  The C port-80/443 helper.
+  paddock-ports/  The C port helper: ports 80/443.
 Tests/
   PaddockCoreTests/   Unit tests.
   IntegrationTests/   End-to-end tests.

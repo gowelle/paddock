@@ -155,6 +155,108 @@ final class CaddyfileTests: XCTestCase {
         XCTAssertEqual(out.components(separatedBy: "bind ").count - 1, 4, out)
     }
 
+    // MARK: - LAN
+
+    private func render(_ sites: [Site], lan: Caddyfile.LANSharing?) -> String {
+        var settings = Settings()
+        settings.httpPort = 18080
+        settings.httpsPort = 18443
+        return Caddyfile.render(sites: sites, defaultPHP: v84, paths: paths, settings: settings, lan: lan)
+    }
+
+    /// A shared site is served again on the two LAN sockets: same names, same certificate, HTTPS and all,
+    /// with the router pinned to that site's folder.
+    func testSharedSitesAreAlsoServedOnTheLanSocketsPinnedToTheirFolder() {
+        let out = render([site("blog", pinned: true, php: v83), site("shop", secured: true), site("plain")],
+                         lan: Caddyfile.LANSharing(sites: ["blog", "shop"]))
+        XCTAssertTrue(out.contains("""
+        https://shop.test, https://*.shop.test {
+            bind "unix//h/Paddock/run/lan.sock"
+            tls internal
+            import paddock_php_only "/h/Paddock/run/php-8.4.sock" "/s/shop"
+        }
+
+        http://shop.test, http://*.shop.test {
+            bind "unix//h/Paddock/run/lan-http.sock"
+            redir https://{host}:18443{uri}
+        }
+        """), out)
+        XCTAssertTrue(out.contains("""
+        http://blog.test, http://*.blog.test {
+            bind "unix//h/Paddock/run/lan-http.sock"
+            import paddock_php_only "/h/Paddock/run/php-8.3.sock" "/s/blog"
+        }
+        """), out)
+        // This Mac's own blocks are untouched by sharing.
+        XCTAssertTrue(out.contains("""
+        https://shop.test, https://*.shop.test {
+            bind "unix//h/Paddock/run/https.sock"
+            tls internal
+            import paddock_php "/h/Paddock/run/php-8.4.sock"
+        }
+        """), out)
+        XCTAssertFalse(out.contains("plain.test"), "a site nobody shared gets no block, so no LAN socket")
+        XCTAssertFalse(out.contains("paddock.local"), "sites keep their own names on the network")
+        XCTAssertTrue(out.contains("""
+        https:// {
+            bind "unix//h/Paddock/run/lan.sock"
+            tls internal
+            respond "This site isn't shared from Paddock." 404
+        }
+        """), out)
+    }
+
+    /// The pinned snippet tells the router the one folder it may serve.
+    func testThePinnedSnippetPassesTheSiteFolderToTheRouter() {
+        let out = render([site("blog", secured: true)], lan: Caddyfile.LANSharing(sites: ["blog"]))
+        guard let start = out.range(of: "(paddock_php_only) {") else { return XCTFail(out) }
+        let snippet = out[start.lowerBound...].prefix(600)
+        XCTAssertTrue(snippet.contains("env PADDOCK_SITE_PATH \"{args[1]}\""), String(snippet))
+    }
+
+    /// A plain site with no block of its own on this Mac still gets one on the LAN socket.
+    func testASharedPlainSiteGetsItsOwnLanBlock() {
+        let out = render([site("plain")], lan: Caddyfile.LANSharing(sites: ["plain"]))
+        XCTAssertTrue(out.contains("""
+        http://plain.test, http://*.plain.test {
+            bind "unix//h/Paddock/run/lan-http.sock"
+            import paddock_php_only "/h/Paddock/run/php-8.4.sock" "/s/plain"
+        }
+        """), out)
+    }
+
+    /// The site's own routes (Reverb on /app) are part of the site, so a device gets them too.
+    func testASharedSiteKeepsItsProxyRoutesOnTheLan() {
+        var settings = Settings()
+        settings.httpPort = 18080
+        settings.httpsPort = 18443
+        let out = Caddyfile.render(sites: [site("blog", secured: true)], defaultPHP: v84, paths: paths,
+                                   settings: settings, proxies: ["blog": ["/app": 9000]],
+                                   lan: Caddyfile.LANSharing(sites: ["blog"]))
+        guard let start = out.range(of: "bind \"unix//h/Paddock/run/lan.sock\"") else { return XCTFail(out) }
+        let block = out[start.lowerBound...].prefix(700)
+        XCTAssertTrue(block.contains("reverse_proxy 127.0.0.1:9000"), String(block))
+        XCTAssertTrue(block.contains("import paddock_php_only \"/h/Paddock/run/php-8.4.sock\" \"/s/blog\""), String(block))
+    }
+
+    /// Anything that is not a shared site gets a short refusal on the LAN's plain-HTTP socket, never a site.
+    func testOtherHostsAreRefusedOnTheLan() {
+        let out = render([site("blog")], lan: Caddyfile.LANSharing(sites: []))
+        XCTAssertTrue(out.contains("""
+        http:// {
+            bind "unix//h/Paddock/run/lan-http.sock"
+            respond "This site isn't shared from Paddock." 404
+        }
+        """), out)
+        XCTAssertFalse(out.contains("run/lan.sock"), "nothing is served over HTTPS until a secured site is shared")
+    }
+
+    func testWithoutTheMasterSwitchNothingIsRenderedForTheLan() {
+        let out = render([site("blog", secured: true)], lan: nil)
+        XCTAssertFalse(out.contains("lan.sock"))
+        XCTAssertFalse(out.contains("lan-http.sock"))
+    }
+
     // MARK: - Proxy routes
 
     private func render(_ sites: [Site], proxies: [String: [String: Int]]) -> String {

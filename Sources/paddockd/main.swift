@@ -11,6 +11,22 @@ setvbuf(stderr, nil, _IOLBF, 0)
 // A client or a service step that goes away mid-write must never kill the daemon: writes fail instead.
 signal(SIGPIPE, SIG_IGN)
 
+// `paddockd lan-proxy …`: this process is the LAN listener, not the daemon. It opens nothing but the
+// port and the sockets and folder it is given, so it needs none of the checks below.
+if CommandLine.arguments.count > 1, CommandLine.arguments[1] == LANProxy.command {
+    guard let configuration = LANProxy.Configuration(arguments: Array(CommandLine.arguments.dropFirst(2))) else {
+        fputs("usage: paddockd \(LANProxy.command) <port> <tld> <http-port> <https-port> "
+              + "<http-socket> <https-socket> <files-folder>\n", stderr)
+        exit(64) // EX_USAGE
+    }
+    do {
+        try LANProxy(configuration: configuration).run()
+    } catch {
+        fputs("paddock lan: \(error)\n", stderr)
+        exit(1)
+    }
+}
+
 // A development build never runs on the owner's real home: before anything is opened or created.
 if SystemIntegration.thisProcessIsDevelopmentBuild {
     fputs("paddockd: \(Messages.developmentBuild)\n", stderr)
