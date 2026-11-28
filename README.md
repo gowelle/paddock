@@ -53,6 +53,10 @@ you a question Paddock could answer itself.
   <img src="docs/images/menu-running-dark.png" width="280" alt="The same menu in dark appearance">
 </p>
 
+<p align="center">
+  <img src="docs/images/main-window-light.png" width="720" alt="Paddock's main window: a source list of Overview, Sites, Services, Tasks, Mail, Logs, Dumps, Databases, Devices, Doctor and Settings, beside an Overview with a status lozenge for each site, service and task, a bar of how much is running, and tables of sites, services and tasks">
+</p>
+
 > **Paddock is proprietary software.** Its source is public for transparency,
 > but it is not open source. See
 > [License and third-party notices](#license-and-third-party-notices).
@@ -104,6 +108,7 @@ you a question Paddock could answer itself.
 | **Sites on your network** | Tick a site and a phone, tablet or second computer on the same network opens it at its own address, `https://<site>.test`, with the same certificate and live updates as on the Mac. Off by default; only the sites you pick are reachable, with no login. |
 | **A Mail window** | Read the mail your apps send, caught locally: HTML, plain text and source, with attachments. Remote content stays blocked until you ask for it. |
 | **A Databases window** | Browse and edit the PostgreSQL and MySQL services you added: their databases, tables, columns and rows, with one read-only SQL statement beside them. |
+| **One window for everything** | Open Paddock and a single window lists every area: Overview, Sites, Services, Tasks, Mail, Logs, Dumps, Databases, Devices and Doctor. The Overview shows a status lozenge for each site, service and task, so what is running and what is broken reads at a glance. |
 | **A native menu-bar app** | Start and stop, open sites, switch PHP versions, manage services and tasks. No configuration forms. |
 
 ## Requirements

@@ -113,6 +113,12 @@ components:
 
 # Design System: Paddock
 
+> **Out of date since 0.8.0.** This file records the look Paddock had through 0.7.0 ("The Quiet
+> Gatekeeper"). The app is being redesigned in the Graphite direction; the colours now in
+> `Sources/PaddockApp/Theme.swift` and the contract in `.impeccable/surfaces/sources-paddockapp.md` are
+> the authority until this file is rewritten at the end of that redesign. The website in `site/` still
+> follows what is written here.
+
 ## Overview
 
 **Creative North Star: "The Quiet Gatekeeper"**

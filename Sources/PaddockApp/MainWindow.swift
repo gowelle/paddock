@@ -56,6 +56,8 @@ enum MainArea: String, CaseIterable, Identifiable {
 struct MainWindowView: View {
     static let windowID = "main"
     static let size = CGSize(width: 1100, height: 720)
+    /// Posted to ask for the window: the menu bar label, always alive, opens it.
+    static let openRequest = Notification.Name("app.paddock.open-main-window")
 
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var doctor: DoctorModel

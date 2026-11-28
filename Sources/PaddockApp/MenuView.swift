@@ -24,6 +24,12 @@ struct MenuBarLabel: View {
                 activateApp()
                 openWindow(id: LogsView.windowID)
             }
+            // Opening Paddock again (from Finder, Spotlight or the Dock) shows its window: this view is the
+            // one that is always alive, so it is the one that can open a scene.
+            .onReceive(NotificationCenter.default.publisher(for: MainWindowView.openRequest)) { _ in
+                activateApp()
+                openWindow(id: MainWindowView.windowID)
+            }
     }
 }
 

@@ -251,6 +251,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         activateApp()
     }
 
+    /// Paddock was opened while it already runs (Finder, Spotlight, the Dock): show its window.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        guard Self.isLicenseAccepted else {
+            showLicenseAcceptance()
+            return false
+        }
+        NotificationCenter.default.post(name: MainWindowView.openRequest, object: nil)
+        return false
+    }
+
     func applicationWillTerminate(_ notification: Notification) {
         Self.model.stopSendingDumps()
         Self.model.shutDownOwnedDaemon()
