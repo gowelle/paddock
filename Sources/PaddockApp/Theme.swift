@@ -3,7 +3,8 @@ import CoreText
 import PaddockCore
 import SwiftUI
 
-/// Paddock's colours (the Graphite system, see DESIGN.md): each follows the light or dark appearance.
+/// Paddock's colours, the Graphite system: each follows the light or dark appearance. (DESIGN.md records
+/// the look through 0.7.0 until it is rewritten; this file is the authority.)
 enum Theme {
     /// Window content background: a cool pale grey.
     static let ground = dynamic(light: 0xECEEF2, dark: 0x1E2126)
@@ -31,26 +32,14 @@ enum Theme {
     static let okTint = dynamic(light: 0xCFE6D4, dark: 0x1E3B26)
     /// Crashed, blocked, needs attention.
     static let bad = dynamic(light: 0xC9372C, dark: 0xD0463B)
+    /// Red as text or as a small mark: brighter in dark, where the lozenge red would be too dim to read.
+    static let badText = dynamic(light: 0xC9372C, dark: 0xF0776C)
+    /// Green as a small mark (the running dot): brighter in dark for the same reason.
+    static let okMark = dynamic(light: 0x2E8540, dark: 0x4CB964)
     /// Stopped by choice: the grey lozenge.
     static let idle = dynamic(light: 0x6B7480, dark: 0x5F6876)
 
     // MARK: - Type
-
-    /// The brand's headline face. Only headings use it; menus, tables, body text and controls keep the system font.
-    static let headingFamily = "Bricolage Grotesque"
-    private static let headingFile = "fonts/BricolageGrotesque.ttf"
-
-    /// Makes the headline face available to this app alone (nothing is installed on the Mac). Call once, before
-    /// any view is made. In the app it is in the bundle's resources; run from a build folder, in the repository's.
-    @discardableResult
-    static func registerFonts() -> Bool {
-        let candidates = [
-            Bundled.resources.appendingPathComponent(headingFile),
-            Bundled.resources.deletingLastPathComponent().appendingPathComponent("Resources").appendingPathComponent(headingFile),
-        ]
-        guard let file = candidates.first(where: { FileManager.default.fileExists(atPath: $0.path) }) else { return false }
-        return CTFontManagerRegisterFontsForURL(file as CFURL, .process, nil)
-    }
 
     /// A heading. Graphite has no display face: headings are the system font, bold, at the size asked for.
     static func heading(_ size: CGFloat) -> Font {
@@ -82,12 +71,12 @@ struct StatusDot: View {
     var body: some View {
         switch state {
         case .running:
-            Circle().fill(Theme.ok)
+            Circle().fill(Theme.okMark)
                 .frame(width: 8, height: 8)
                 .background(Circle().fill(Theme.okTint).frame(width: 14, height: 14))
         case .blocked:
             // A square, so blocked differs from running in shape as well as colour.
-            RoundedRectangle(cornerRadius: 1.5).fill(Theme.bad)
+            RoundedRectangle(cornerRadius: 1.5).fill(Theme.badText)
                 .frame(width: 8, height: 8)
         case .stopped:
             Circle().strokeBorder(Theme.lineStrong, lineWidth: 2)

@@ -7,8 +7,10 @@
 ios
 
 The native surface is a macOS app (SwiftUI, macOS 13 or later), not an iPhone
-app: a menu-bar menu, a Settings window and the Mail, Logs, Dumps, Databases
-and Doctor windows. Apple-native conventions apply to it. Two web surfaces are
+app: a menu-bar menu and, since 0.8.0, one main window whose source list holds
+every area (Overview, Sites, Services, Tasks, Mail, Logs, Dumps, Databases,
+Devices, Doctor, Settings). The older separate windows still open from the
+menu until they are retired. Apple-native conventions apply to it. Two web surfaces are
 secondary: the website in `site/` and the device setup page the app serves to
 phones and tablets on the local network.
 
@@ -86,8 +88,9 @@ site task, dumps, Doctor, share (a site on the network), device setup.
 
 - The name is Paddock. The app icon is a paddock gate on a gold tile
   (`Resources/AppIcon.svg`, `Resources/AppIcon.icns`).
-- One display typeface is bundled with the app and the website:
-  Bricolage Grotesque (`Resources/fonts/`).
+- The app has no display typeface since the 0.8.0 redesign: every heading is the
+  system font. Bricolage Grotesque (`Resources/fonts/`) remains the website's
+  headline face until the website is redesigned.
 - The app's colours are defined once, in `Sources/PaddockApp/Theme.swift`, and
   follow light and dark appearance. New screens use it.
 - Voice: plain words. Interface text and messages say what happened and name

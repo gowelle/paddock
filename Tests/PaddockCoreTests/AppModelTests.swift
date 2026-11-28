@@ -1876,41 +1876,71 @@ final class AppModelOverviewTests: XCTestCase {
         return model
     }
 
-    func testASiteIsBrokenWhenOneOfItsTasksCrashedAndSaysWhich() async {
+    func testACrashedTaskIsNamedOnItsSiteAndCountedOnce() async {
         let tasks = SiteTasksStatus(approval: .approved,
-                                    tasks: [task("queue", .crashed(reason: "exit 1")), task("scheduler", .running(pid: 7))],
+                                    tasks: [task("scheduler", .running(pid: 7)), task("queue", .crashed(reason: "exited with status 1"))],
                                     pending: [], pendingHash: nil, notice: nil)
         let model = await model(sites: [
             Site(name: "blog", path: "/p/blog", kind: .parked, secured: true, php: v85, pinned: false),
             Site(name: "shop", path: "/p/shop", kind: .parked, secured: true, php: v85, pinned: false, tasks: tasks),
         ])
+        // What needs a look comes first, and a crash is called a crash.
         XCTAssertEqual(model.overviewSites, [
+            OverviewItem(kind: .site, title: "shop.test", detail: "queue crashed", state: .broken),
             OverviewItem(kind: .site, title: "blog.test", state: .running),
-            OverviewItem(kind: .site, title: "shop.test", detail: "queue stopped", state: .broken),
         ])
         XCTAssertEqual(model.overviewTasks, [
-            OverviewItem(kind: .task, title: "queue · shop.test", detail: "stopped", state: .broken),
+            OverviewItem(kind: .task, title: "queue · shop.test", detail: "crashed", info: "exited with status 1", state: .broken),
             OverviewItem(kind: .task, title: "scheduler · shop.test", state: .running),
         ])
-        XCTAssertEqual(model.overviewItems.first { $0.state == .broken }?.label, "shop.test · queue stopped")
-        XCTAssertEqual(model.overviewTally, OverviewTally(running: 2, broken: 2, stopped: 0))
+        XCTAssertEqual(model.overviewLozenges.map(\.label), ["shop.test · queue crashed", "blog.test"],
+                       "one red lozenge for one crash: tasks have no lozenge of their own")
+        // Two sites serving, one task running, one crashed: the crash is counted once.
+        XCTAssertEqual(model.overviewTally, OverviewTally(running: 3, broken: 1, stopped: 0))
+        XCTAssertEqual(model.overviewTally.sentence, "3 of 4 running · 1 needs attention")
         XCTAssertEqual(model.overviewSummary, "2 sites · 2 tasks")
     }
 
-    func testEveryServiceStateHasAnOverviewState() async {
-        let states: [(ServiceState, OverviewItem.State, String?)] = [
-            (.running, .running, nil), (.starting, .stopped, "starting"), (.stopped, .stopped, "stopped"),
-            (.crashed, .broken, "crashed"), (.portInUse(holder: "Herd"), .broken, "port in use"),
-            (.unavailable(reason: "gone"), .broken, "unavailable"),
+    func testEveryServiceStateHasAnOverviewStateAndProblemsComeFirst() async {
+        let states: [(ServiceState, OverviewItem.State, String?, String?)] = [
+            (.running, .running, nil, "port 5432"), (.starting, .stopped, "starting", nil), (.stopped, .stopped, "stopped", nil),
+            (.crashed, .broken, "crashed", nil), (.portInUse(holder: "Herd"), .broken, "port in use", "port in use by Herd"),
+            (.unavailable(reason: "its files are gone"), .broken, "unavailable", "its files are gone"),
         ]
         let services = states.enumerated().map { index, entry in
             ServiceStatus(id: "s\(index)", name: "S\(index)", kind: "k", version: "1", displayName: "S\(index)",
-                          state: entry.0, ports: [:], env: [], openURL: nil, dataPath: "/d", autostart: true, mainPort: nil)
+                          state: entry.0, ports: ["main": 5432], env: [], openURL: nil, dataPath: "/d", autostart: true,
+                          mainPort: 5432)
         }
         let model = await model(sites: [], services: services)
-        XCTAssertEqual(model.overviewServices.map(\.state), states.map(\.1))
-        XCTAssertEqual(model.overviewServices.map(\.detail), states.map(\.2))
+        for (index, entry) in states.enumerated() {
+            let item = model.overviewServices.first { $0.title == "S\(index)" }
+            XCTAssertEqual(item?.state, entry.1, "S\(index)")
+            XCTAssertEqual(item?.detail, entry.2, "S\(index)")
+            XCTAssertEqual(item?.info, entry.3, "S\(index)")
+        }
+        XCTAssertEqual(model.overviewServices.map(\.state),
+                       [.broken, .broken, .broken, .stopped, .stopped, .running], "broken, then stopped, then running")
         XCTAssertEqual(model.overviewSummary, "6 services")
+        XCTAssertEqual(model.overviewTally.sentence, "1 of 6 running · 3 need attention · 2 stopped")
+    }
+
+    /// Past the limit the running ones are summed by kind, so a problem is never lost in a wall of green.
+    func testManySitesCollapseTheRunningLozenges() async {
+        let sites = (1...40).map { Site(name: "site\($0)", path: "/p/site\($0)", kind: .parked, secured: false, php: v85,
+                                        pinned: false) }
+        let services = [
+            ServiceStatus(id: "pg", name: "PostgreSQL", kind: "postgres", version: "1", displayName: "PostgreSQL",
+                          state: .running, ports: [:], env: [], openURL: nil, dataPath: "/d", autostart: true, mainPort: nil),
+            ServiceStatus(id: "mail", name: "Mail", kind: "mail", version: "1", displayName: "Mail",
+                          state: .crashed, ports: [:], env: [], openURL: nil, dataPath: "/d", autostart: true, mainPort: nil),
+        ]
+        let model = await model(sites: sites, services: services)
+        XCTAssertEqual(model.overviewLozenges.map(\.label), ["Mail · crashed", "40 sites running", "1 service running"])
+        XCTAssertEqual(model.overviewLozenges.map(\.state), [.broken, .running, .running])
+
+        let few = await self.model(sites: Array(sites.prefix(3)), services: services)
+        XCTAssertEqual(few.overviewLozenges.count, 5, "under the limit every site and service has its own lozenge")
     }
 
     func testTasksThatAreNotRunningSayWhy() async {
@@ -1935,6 +1965,7 @@ final class AppModelOverviewTests: XCTestCase {
         XCTAssertTrue(empty.overviewItems.isEmpty)
         XCTAssertEqual(empty.overviewSummary, "Nothing yet")
         XCTAssertEqual(empty.overviewTally.fractions.running, 0)
+        XCTAssertEqual(empty.overviewTally.sentence, "Nothing is running.")
         XCTAssertEqual(OverviewTally(running: 3, broken: 1, stopped: 0).fractions.running, 0.75)
     }
 }

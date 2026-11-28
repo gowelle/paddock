@@ -6,7 +6,6 @@ import SwiftUI
 enum Entry {
     @MainActor static func main() {
         let arguments = CommandLine.arguments
-        Theme.registerFonts()
         if let index = arguments.firstIndex(of: "--snapshots") {
             let directory = arguments.count > index + 1 ? arguments[index + 1] : "dist/snapshots"
             exit(Snapshots.write(to: URL(fileURLWithPath: directory, isDirectory: true)) ? 0 : 1)
