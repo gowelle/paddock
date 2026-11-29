@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Resources/AppIcon.svg" width="128" height="128" alt="Paddock app icon: a paddock gate on a gold tile">
+  <img src="Resources/AppIcon.svg" width="128" height="128" alt="Paddock app icon: a white paddock gate on a blue tile">
 </p>
 
 <h1 align="center">Paddock</h1>
