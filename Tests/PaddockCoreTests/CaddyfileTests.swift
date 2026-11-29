@@ -20,6 +20,46 @@ final class CaddyfileTests: XCTestCase {
                                 settings: settings)
     }
 
+    private func render(storage: Caddyfile.StorageAddress?, sites: [Site] = [], lan: Caddyfile.LANSharing? = nil) -> String {
+        Caddyfile.render(sites: sites, defaultPHP: v84, paths: paths, settings: Settings(), lan: lan, storage: storage)
+    }
+
+    private let storage = Caddyfile.StorageAddress(host: "storage.paddock.test", port: 8333)
+
+    /// Object storage gets an HTTPS name on this Mac, and is told the loopback host its addresses are signed for.
+    func testObjectStorageIsServedAtItsOwnNameWithTheHostItsSignaturesWereMadeFor() {
+        XCTAssertFalse(render(storage: nil).contains("storage.paddock.test"), "no storage service, no block")
+        let text = render(storage: storage)
+        XCTAssertTrue(text.contains("https://storage.paddock.test {\n    bind \"unix//h/Paddock/run/https.sock\"\n    tls internal\n    reverse_proxy 127.0.0.1:8333 {"))
+        XCTAssertTrue(text.contains("header_up Host 127.0.0.1:8333"))
+        XCTAssertTrue(text.contains("http://storage.paddock.test {\n    bind \"unix//h/Paddock/run/http.sock\"\n    redir https://{host}{uri}"))
+        // Not sharing: nothing of it on the sockets other devices reach.
+        XCTAssertFalse(text.contains("lan.sock"))
+        XCTAssertEqual(text.components(separatedBy: "https://storage.paddock.test {").count, 2)
+    }
+
+    /// While sites are shared, other devices can read single objects and nothing else.
+    func testOtherDevicesCanOnlyReadSingleObjectsFromStorage() {
+        let text = render(storage: storage, sites: [site("blog", secured: true)], lan: .init(sites: ["blog"]))
+        let blocks = text.components(separatedBy: "https://storage.paddock.test {")
+        XCTAssertEqual(blocks.count, 3, "this Mac's block and the one for other devices")
+        let lan = blocks[2].components(separatedBy: "\n}\n")[0]
+        XCTAssertTrue(lan.contains("bind \"unix//h/Paddock/run/lan.sock\""))
+        XCTAssertTrue(lan.contains("method GET HEAD"))
+        XCTAssertTrue(lan.contains("path_regexp ^/[^/]+/.*[^/]$"))
+        XCTAssertTrue(lan.contains("header_up Host 127.0.0.1:8333"))
+        XCTAssertTrue(lan.contains("respond \"Other devices can read from object storage, not change it.\\n\" 405")
+                      || lan.contains("405"))
+    }
+
+    /// A folder that already has the storage name keeps it; the config never holds two blocks for one name.
+    func testASiteWithTheStorageNameKeepsIt() {
+        let text = render(storage: storage, sites: [site("storage.paddock", secured: true)])
+        XCTAssertFalse(text.contains("reverse_proxy 127.0.0.1:8333"))
+        XCTAssertFalse(render(storage: .init(host: "bad host", port: 8333)).contains("8333"))
+        XCTAssertFalse(render(storage: .init(host: "storage.paddock.test", port: 0)).contains("reverse_proxy 127.0.0.1"))
+    }
+
     /// With a listener for dumps, every PHP request carries the two variables VarDumper reads; without one,
     /// neither appears, so `dump()` shows in the page as it always did.
     func testPHPIsToldWhereDumpsGoOnlyWhileSomethingListens() {

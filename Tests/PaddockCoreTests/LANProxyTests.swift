@@ -111,6 +111,15 @@ final class LANFilesTests: XCTestCase {
         XCTAssertTrue(pac.contains("dnsDomainIs(host, \".shop.test\")"), pac)
         XCTAssertTrue(pac.contains("return \"PROXY \(LANProxy.selfToken)\";"), pac)
         XCTAssertTrue(pac.hasSuffix("  return \"DIRECT\";\n}\n"), pac)
+        // What a shared site's pages load from goes through Paddock too, without being listed as a site to open.
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("paddock-lanfiles-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try? LANFiles.write(hosts: ["blog.test"], rootCertificate: nil, to: folder, alsoProxied: ["storage.paddock.test"])
+        let rules = (try? String(contentsOf: folder.appendingPathComponent(LANFiles.rules), encoding: .utf8)) ?? ""
+        XCTAssertTrue(rules.contains("host === \"storage.paddock.test\""))
+        let listed = (try? String(contentsOf: folder.appendingPathComponent(LANFiles.setupPage), encoding: .utf8)) ?? ""
+        XCTAssertTrue(listed.contains("https://blog.test/"))
+        XCTAssertFalse(listed.contains("storage.paddock.test"))
         let none = LANFiles.pac(hosts: [])
         XCTAssertFalse(none.contains("PROXY"), "with nothing shared a device proxies nothing")
         XCTAssertFalse(LANFiles.pac(hosts: ["a\"; return \"PROXY evil"]).contains("evil"))

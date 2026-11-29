@@ -17,6 +17,24 @@ public enum Caddyfile {
         }
     }
 
+    /// The object storage service's address for browsers: an HTTPS name that reaches its S3 port on this Mac.
+    /// A page shown on another device cannot load `http://127.0.0.1:8333/…`, which there is the device itself.
+    public struct StorageAddress: Equatable, Sendable {
+        /// `storage.paddock.test`.
+        public var host: String
+        /// The S3 port on 127.0.0.1.
+        public var port: Int
+
+        public init(host: String, port: Int) {
+            self.host = host
+            self.port = port
+        }
+
+        /// The first label of the name under the sites' suffix. No folder can be named so: a site's folder
+        /// named `paddock` owns `*.paddock.test`, and this exact name is matched before that wildcard.
+        public static func host(tld: String) -> String { "storage.paddock.\(tld)" }
+    }
+
     /// The name of Paddock's local certificate authority. Its root's common name starts with it; Caddy's
     /// default ("Caddy Local Authority") is shared with other Caddy-based tools, whose roots browsers
     /// could pick instead by name.
@@ -28,7 +46,7 @@ public enum Caddyfile {
     public static func render(sites: [Site], defaultPHP: PHPVersion, paths: Paths,
                               settings: Settings, namesAuthority: Bool = true,
                               proxies: [String: [String: Int]] = [:], dumpsTo: Int? = nil,
-                              lan: LANSharing? = nil) -> String {
+                              lan: LANSharing? = nil, storage: StorageAddress? = nil) -> String {
         // With a listener for dumps, every PHP request is told to send its `dump()` output there
         // (`DumpDestination`): two FastCGI variables, which PHP shows a site as `$_SERVER` entries.
         let dumps = DumpDestination.environment(port: dumpsTo).sorted { $0.key < $1.key }
@@ -125,6 +143,58 @@ public enum Caddyfile {
                 out += siteBlocks(site, routes: routes,
                                   php: "import paddock_php_only \(socket) \(quote(site.path))",
                                   httpBind: lanHTTPBind, httpsBind: lanHTTPSBind, httpsAuthority: httpsAuthority)
+            }
+        }
+
+        // A site whose own name is the storage name keeps it: two blocks for one name would be refused whole.
+        if let storage, LANProxy.isHostName(storage.host), (1...65535).contains(storage.port),
+           !sites.contains(where: { $0.host == storage.host }) {
+            // Storage checks an address's signature against the host it was signed for, which is the loopback
+            // address the app talks to. So it is told that host, whatever name the browser used.
+            let upstream = "127.0.0.1:\(storage.port)"
+            let proxy = """
+            reverse_proxy \(upstream) {
+                        header_up Host \(upstream)
+                    }
+            """
+            out += """
+
+            https://\(storage.host) {
+                bind \(httpsBind)
+                tls internal
+                \(proxy)
+            }
+
+            http://\(storage.host) {
+                bind \(httpBind)
+                redir https://\(httpsAuthority){uri}
+            }
+
+            """
+            if lan != nil {
+                // Other devices may read one object at a time (a page's images and downloads), never write,
+                // delete, or list a bucket: the path must name an object, and a listing has no object in it.
+                out += """
+
+                https://\(storage.host) {
+                    bind \(lanHTTPSBind)
+                    tls internal
+                    @read {
+                        method GET HEAD
+                        path_regexp ^/[^/]+/.*[^/]$
+                    }
+                    handle @read {
+                        \(proxy)
+                    }
+                    respond \(quote(Messages.lanStorageReadOnly)) 405
+                }
+
+                http://\(storage.host) {
+                    bind \(lanHTTPBind)
+                    redir https://\(httpsAuthority){uri}
+                }
+
+                """
             }
         }
 

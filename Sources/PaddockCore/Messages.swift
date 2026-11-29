@@ -96,6 +96,8 @@ public enum Messages {
 
     /// What the LAN listener answers for a host that is not a shared site.
     public static let lanNotShared = "This site isn't shared from Paddock."
+    /// What another device is told when it asks object storage to change anything.
+    public static let lanStorageReadOnly = "Other devices can read from object storage, not change it.\n"
 
     public static func lanShared(_ host: String, lan: LanStatus) -> String {
         guard lan.enabled else {

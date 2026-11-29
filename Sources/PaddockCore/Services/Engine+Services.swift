@@ -48,11 +48,16 @@ extension Engine {
         do {
             switch request {
             case .serviceAdd(let kind, let version):
-                return try await downloading(kind) { _ = try await services.add(kind: kind, version: version) }
+                let response = try await downloading(kind) { _ = try await services.add(kind: kind, version: version) }
+                // Object storage has an address of its own in the web server's config.
+                if kind == "storage" { try? reload() }
+                return response
             case .serviceUpdate(let name):
                 return try await downloading(name) { _ = try await services.update(name) }
             case .serviceRemove(let name, let deleteData):
+                let wasStorage = services.instance(named: name)?.kind == "storage"
                 let data = try await ServiceManager.offPool { try services.remove(name, deleteData: deleteData) }
+                if wasStorage { try? reload() }
                 return .removed(dataPath: data.path, status: status())
             case .serviceStart(let name):
                 try await ServiceManager.offPool { try services.start(name) }
