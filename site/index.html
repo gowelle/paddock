@@ -13,86 +13,87 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
-@font-face {
-  font-family: "Bricolage Grotesque";
-  src: url("fonts/BricolageGrotesque.ttf") format("truetype");
-  font-weight: 200 800;
-  font-display: swap;
-}
 :root {
-  --ground: #e8e3d9; --surface: #f3efe7; --surface-sunken: #dbd5c9;
-  --line: #c9c1b2; --line-strong: #857a68;
-  --ink: #2b2014; --ink-muted: #5c5041;
-  --honey: #d49a1e; --on-honey: #2b2014; --honey-text: #7a5200;
-  --pasture: #2f6659; --pasture-tint: #cddfd6;
-  --night: #221a12; --on-night: #efe6d6; --on-night-muted: #b8aa94; --on-night-honey: #e2ad3f;
-  --shadow: 0 12px 32px rgba(43, 32, 20, 0.18), 0 2px 6px rgba(43, 32, 20, 0.1);
-  --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --ground: #eceef2; --surface: #ffffff; --surface-sunken: #e1e4ea;
+  --line: #c6ccd5; --line-strong: #8e97a4;
+  --ink: #1f2329; --ink-muted: #5f6876;
+  --accent: #2f6fd0; --on-accent: #ffffff; --accent-text: #1f4fa3;
+  --ok: #2e8540; --ok-tint: #d5ebd9; --bad: #c9372c; --idle: #6b7480;
+  --night: #1f2329; --on-night: #e8ebf0; --on-night-muted: #a3acb9; --on-night-accent: #8ab6ff;
+  --shadow: 0 14px 34px rgba(31, 35, 41, 0.16), 0 2px 6px rgba(31, 35, 41, 0.1);
   --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+  --display: var(--sans);
   --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --ground: #1a1610; --surface: #262017; --surface-sunken: #120f0a;
-    --line: #3a3226; --line-strong: #8a7c66;
-    --ink: #efe6d6; --ink-muted: #b8aa94;
-    --honey: #e2ad3f; --honey-text: #e6b655;
-    --pasture: #7fb8a6; --pasture-tint: #17332c;
-    --night: #0d0b07;
-    --shadow: 0 12px 32px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.4);
+    --ground: #1e2126; --surface: #2a2e35; --surface-sunken: #16181c;
+    --line: #3d434c; --line-strong: #6b7480;
+    --ink: #e8ebf0; --ink-muted: #a3acb9;
+    --accent: #3f7fe0; --accent-text: #8ab6ff;
+    --ok: #4cb964; --ok-tint: #1f3a26; --bad: #f0776c; --idle: #5f6876;
+    --night: #121418;
+    --shadow: 0 14px 34px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4);
   }
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--ground); color: var(--ink); font: 400 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
-a { color: var(--honey-text); text-underline-offset: 3px; }
+a { color: var(--accent-text); text-underline-offset: 3px; }
 a:hover { text-decoration-thickness: 2px; }
-:focus-visible { outline: 2px solid var(--honey-text); outline-offset: 2px; border-radius: 4px; }
+:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 4px; }
 .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
 header.top { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; }
-.brand { display: flex; align-items: center; gap: 10px; font: 800 22px/1 var(--display); letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
+.brand { display: flex; align-items: center; gap: 10px; font: 700 22px/1 var(--display); letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
 .brand img { width: 36px; height: 36px; }
 header.top nav a { margin-left: 20px; font-size: 15px; font-weight: 600; color: var(--ink); text-decoration: none; }
-header.top nav a:hover { color: var(--honey-text); }
+header.top nav a:hover { color: var(--accent-text); }
 
-.hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: 48px; align-items: center; padding: 48px 0 40px; }
+.hero { padding: 44px 0 28px; }
+.hero-window { margin: 0 0 40px; }
+.hero-window img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line-strong); box-shadow: var(--shadow); }
+.states { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 0; padding: 0; list-style: none; }
+.states li { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px 4px 9px; border-radius: 999px; font: 600 13px/1.4 var(--sans); color: #fff; background: var(--ok); }
+.states li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .9; }
+.states li.bad { background: var(--bad); } .states li.bad::before { border-radius: 1.5px; }
+.states li.idle { background: var(--idle); } .states li.idle::before { background: none; box-shadow: inset 0 0 0 1.5px currentColor; }
+@media (prefers-color-scheme: dark) { .states li { color: #10130f; } .states li.idle { color: #e8ebf0; } }
 .hero-install { padding-bottom: 64px; }
 .eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px; font-size: 14px; font-weight: 600; color: var(--ink-muted); }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pasture); box-shadow: 0 0 0 3px var(--pasture-tint); }
-h1 { margin: 0 0 20px; font: 800 clamp(44px, 7.4vw, 76px)/0.95 var(--display); letter-spacing: -0.035em; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px var(--ok-tint); }
+h1 { margin: 0 0 18px; font: 700 clamp(40px, 6.4vw, 64px)/1 var(--display); letter-spacing: -0.03em; }
 .lede { margin: 0; max-width: 34em; font-size: 19px; color: var(--ink-muted); }
 .lede strong { color: var(--ink); font-weight: 600; }
-.hero-shot { display: block; margin: 0 auto; width: 100%; max-width: 300px; height: auto; border-radius: 12px; border: 1px solid var(--line); box-shadow: var(--shadow); }
 
-.install { background: var(--night); color: var(--on-night); border-radius: 18px; padding: 18px 18px 18px 22px; display: flex; align-items: center; gap: 14px; }
+.install { background: var(--night); color: var(--on-night); border-radius: 6px; padding: 18px 18px 18px 22px; display: flex; align-items: center; gap: 14px; }
 .install code { flex: 1; min-width: 0; font: 400 14px/1.5 var(--mono); overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
 .install code::-webkit-scrollbar { display: none; }
-.install .prompt { color: var(--on-night-honey); font-weight: 600; user-select: none; }
-.btn { appearance: none; border: 1px solid var(--honey-text); background: var(--honey); color: var(--on-honey); font: 600 14px/1 var(--sans); padding: 10px 16px; border-radius: 10px; cursor: pointer; text-decoration: none; display: inline-block; white-space: nowrap; }
+.install .prompt { color: var(--on-night-accent); font-weight: 600; user-select: none; }
+.btn { appearance: none; border: 1px solid var(--accent-text); background: var(--accent); color: var(--on-accent); font: 600 14px/1 var(--sans); padding: 10px 16px; border-radius: 6px; cursor: pointer; text-decoration: none; display: inline-block; white-space: nowrap; }
 .btn:hover { filter: brightness(1.06); }
 .btn.quiet { background: var(--surface); border-color: var(--line-strong); color: var(--ink); }
 .under { margin: 12px 2px 0; font-size: 14px; color: var(--ink-muted); }
 
 section { padding: 56px 0; border-top: 1px solid var(--line); }
-h2 { margin: 0 0 12px; font: 800 clamp(30px, 4.4vw, 42px)/1.05 var(--display); letter-spacing: -0.025em; }
+h2 { margin: 0 0 12px; font: 700 clamp(30px, 4.4vw, 42px)/1.05 var(--display); letter-spacing: -0.025em; }
 .section-lede { margin: 0 0 36px; max-width: 40em; color: var(--ink-muted); }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 22px; }
 .card h3 { margin: 0 0 6px; font: 700 19px/1.25 var(--display); letter-spacing: -0.01em; }
 .card p { margin: 0; font-size: 15.5px; color: var(--ink-muted); }
 .card code, .steps code, .faq code { font: 400 0.88em var(--mono); background: var(--surface-sunken); padding: 1px 5px; border-radius: 4px; color: var(--ink); }
 
 .shot { margin: 0 0 40px; }
 .shot:last-child { margin-bottom: 0; }
-.shot img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); box-shadow: var(--shadow); }
+.shot img { display: block; width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line); box-shadow: var(--shadow); }
 .shot figcaption { margin-top: 14px; font-size: 15.5px; color: var(--ink-muted); max-width: 46em; }
 .shot figcaption strong { color: var(--ink); font-weight: 600; }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-bottom: 40px; }
 .pair .shot { margin: 0; }
 
 .steps { counter-reset: step; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.steps li { counter-increment: step; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px; font-size: 15.5px; color: var(--ink-muted); }
-.steps li::before { content: counter(step); display: grid; place-items: center; width: 30px; height: 30px; margin-bottom: 12px; border-radius: 50%; background: var(--honey); border: 1px solid var(--honey-text); color: var(--on-honey); font: 800 15px/1 var(--display); }
+.steps li { counter-increment: step; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 22px; font-size: 15.5px; color: var(--ink-muted); }
+.steps li::before { content: counter(step); display: grid; place-items: center; width: 30px; height: 30px; margin-bottom: 12px; border-radius: 50%; background: var(--accent); border: 1px solid var(--accent-text); color: var(--on-accent); font: 700 15px/1 var(--display); }
 .steps strong { display: block; margin-bottom: 4px; color: var(--ink); font: 700 18px/1.25 var(--display); }
 
 .faq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 40px; }
@@ -104,7 +105,7 @@ h2 { margin: 0 0 12px; font: 800 clamp(30px, 4.4vw, 42px)/1.05 var(--display); l
 footer { border-top: 1px solid var(--line); padding: 28px 0 44px; font-size: 14px; color: var(--ink-muted); display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
 
 @media (max-width: 860px) {
-  .hero { grid-template-columns: 1fr; gap: 36px; padding-top: 24px; }
+  .hero { padding-top: 24px; }
   .grid, .steps { grid-template-columns: 1fr 1fr; }
   .faq, .pair { grid-template-columns: 1fr; }
 }
@@ -134,15 +135,12 @@ footer { border-top: 1px solid var(--line); padding: 28px 0 44px; font-size: 14p
 
   <main>
     <div class="hero">
-      <div>
-        <p class="eyebrow"><span class="dot"></span>For Intel Macs, macOS 13 or later</p>
-        <h1>Sites that just work.</h1>
-        <p class="lede">Paddock is a local PHP and Laravel environment for Intel Macs. Install it, enter your password once, and <strong>every project folder is served at its own <code style="font-family:var(--mono);font-size:.92em">.test</code> address</strong>, with PHP, databases, mail, logs and Xdebug already there.</p>
-      </div>
-      <picture>
-        <source srcset="images/menu-running-dark.png" media="(prefers-color-scheme: dark)">
-        <img class="hero-shot" src="images/menu-running-light.png" width="560" height="584" alt="Paddock's menu in the menu bar: Running, Sites, PHP 8.5, Logs, Dumps, Open Sites Folder, Stop, Settings, About Paddock, Check for Updates, Quit">
-      </picture>
+      <p class="eyebrow"><span class="dot"></span>For Intel Macs, macOS 13 or later</p>
+      <h1>Sites that just work.</h1>
+      <p class="lede">Paddock is a local PHP and Laravel environment for Intel Macs. Install it, enter your password once, and <strong>every project folder is served at its own <code style="font-family:var(--mono);font-size:.92em">.test</code> address</strong>, with PHP, databases, mail, logs and Xdebug already there.</p>
+      <ul class="states" aria-label="What Paddock shows for each site and service">
+        <li>blog.test</li><li>wiki.test</li><li>PostgreSQL 18</li><li>Redis</li><li>Mail</li><li class="bad">shop.test: queue crashed</li><li class="idle">Object Storage</li>
+      </ul>
     </div>
     <div class="hero-install">
       <div class="install">
@@ -152,15 +150,25 @@ footer { border-top: 1px solid var(--line); padding: 28px 0 44px; font-size: 14p
       <p class="under">Free. Checks the download against the release's SHA-256, asks for no password, runs nothing as root. <a href="https://github.com/gowelle/paddock#installing-by-hand">Other ways to install</a></p>
     </div>
 
+    <figure class="hero-window">
+      <picture>
+        <source srcset="images/main-window-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="images/main-window-light.png" width="2200" height="1320" alt="Paddock's window: a list of areas on the left (Overview, Sites, Services, Tasks, Mail, Logs, Dumps, Databases, Devices, Doctor, Settings) and the Overview beside it, with a coloured lozenge for each site and service and a table of what is running">
+      </picture>
+    </figure>
+
     <section id="what">
       <h2>Everything a PHP project needs, in one app.</h2>
-      <p class="section-lede">A menu bar app, a background service and a <code style="font-family:var(--mono);font-size:.9em">paddock</code> command. No Homebrew, no Docker, nothing else to install, and nothing asks you a question Paddock could answer itself.</p>
+      <p class="section-lede">One window, a menu bar menu, a background service and a <code style="font-family:var(--mono);font-size:.9em">paddock</code> command. No Homebrew, no Docker, nothing else to install, and nothing asks you a question Paddock could answer itself.</p>
       <div class="grid">
         <div class="card"><h3>Sites without set-up</h3><p>Park a folder once and every project in it is served at <code>&lt;folder&gt;.test</code>. Laravel, WordPress and Symfony resolve the way you expect.</p></div>
         <div class="card"><h3>Trusted HTTPS</h3><p><code>paddock secure blog</code> serves a site over HTTPS with a certificate your Mac trusts. Browsers never complain.</p></div>
         <div class="card"><h3>PHP side by side</h3><p>PHP 8.5 and 8.4 are built in. Each site can use its own version, and <code>php</code> and <code>composer</code> in your terminal follow the site you are in.</p></div>
         <div class="card"><h3>Services in one click</h3><p>PostgreSQL, MySQL, Redis, Meilisearch, S3-compatible storage and a mail catcher. Each gives you the exact <code>.env</code> lines.</p></div>
         <div class="card"><h3>Xdebug when asked</h3><p>One switch per PHP version. It loads only when a request asks for it, and your <code>php.ini</code> is never edited.</p></div>
+        <div class="card"><h3>On your phone too</h3><p>Share a site and open it on a phone or tablet at the same <code>https://site.test</code> address, logged in, with hot reload and its stored images.</p></div>
+        <div class="card"><h3>A Doctor</h3><p>One click walks the whole path to a site, from DNS to PHP to the certificate, and names the command that fixes what is wrong.</p></div>
+        <div class="card"><h3>For AI coding agents</h3><p>An MCP server lets an agent see your sites, logs and caught mail, and make small changes to one site or service.</p></div>
         <div class="card"><h3>Tasks that stay up</h3><p>A <code>paddock.json</code> keeps a project's queue worker, scheduler and websocket server running, once you approve it.</p></div>
       </div>
       <p class="section-lede" style="margin:28px 0 0">Working with an AI coding agent? <code style="font-family:var(--mono);font-size:.9em">paddock mcp</code> lets it ask Paddock for a site's address, a database's port, the end of a log or the mail your app just sent, and make a few small changes for you. It cannot approve commands, remove anything or read your keys. <a href="https://github.com/gowelle/paddock#using-paddock-from-an-ai-agent">How to set it up</a></p>
@@ -168,29 +176,31 @@ footer { border-top: 1px solid var(--line); padding: 28px 0 44px; font-size: 14p
 
     <section id="look">
       <h2>See what your app is doing.</h2>
-      <p class="section-lede">Three windows replace a browser tab, a terminal full of <code style="font-family:var(--mono);font-size:.9em">tail -f</code> and a debug bar.</p>
+      <p class="section-lede">Every area is in the one window. Three of them replace a browser tab, a terminal full of <code style="font-family:var(--mono);font-size:.9em">tail -f</code> and a debug bar.</p>
       <figure class="shot">
-        <img src="images/mail-text-light.png" width="1800" height="1120" loading="lazy" alt="The Mail window: caught messages on the left, the chosen message on the right with HTML, Text and Source views and an attachment">
+        <img src="images/mail-text-light.png" width="1800" height="1120" loading="lazy" alt="Mail: caught messages on the left, the chosen message on the right with HTML, Text and Source views and an attachment">
         <figcaption><strong>Mail.</strong> Every message your apps send is caught on your Mac and shown as HTML, plain text or source, with its attachments. Remote images stay blocked until you ask for them.</figcaption>
       </figure>
       <figure class="shot">
-        <img src="images/logs-light.png" width="1960" height="1200" loading="lazy" alt="The Logs window: logs grouped by Paddock, PHP, services and each site on the left; a Laravel log on the right with an error and its folded stack trace">
+        <img src="images/logs-light.png" width="1960" height="1200" loading="lazy" alt="Logs: logs grouped by Paddock, PHP, services and each site on the left; a Laravel log on the right with an error and its folded stack trace">
         <figcaption><strong>Logs.</strong> Paddock's logs, each service's, each task's and each site's own, followed as they are written. Laravel errors fold their stack traces.</figcaption>
       </figure>
       <figure class="shot">
-        <img src="images/dumps-light.png" width="1520" height="1200" loading="lazy" alt="The Dumps window: two dumps, each with its file and line, the request that made it, and the value as a tree">
-        <figcaption><strong>Dumps.</strong> While the window is open, <code style="font-family:var(--mono);font-size:.9em">dump()</code> and <code style="font-family:var(--mono);font-size:.9em">dd()</code> from every site show here instead of in the page. Close it and they go back where they were.</figcaption>
+        <img src="images/dumps-light.png" width="1520" height="1200" loading="lazy" alt="Dumps: two dumps, each with its file and line, the request that made it, and the value as a tree">
+        <figcaption><strong>Dumps.</strong> While Paddock collects them, <code style="font-family:var(--mono);font-size:.9em">dump()</code> and <code style="font-family:var(--mono);font-size:.9em">dd()</code> from every site show here instead of in the page. Turn collecting off and they go back where they were.</figcaption>
       </figure>
-      <div class="pair">
-        <figure class="shot">
-          <img src="images/settings-services-light.png" width="1080" height="840" loading="lazy" alt="The Services tab: Meilisearch, PostgreSQL and Mail, each with its state, ports and actions">
-          <figcaption><strong>Services.</strong> Add, start, stop and copy the <code style="font-family:var(--mono);font-size:.9em">.env</code> lines.</figcaption>
-        </figure>
-        <figure class="shot">
-          <img src="images/settings-tasks-running-light.png" width="1080" height="840" loading="lazy" alt="The Tasks tab: a site's queue, scheduler and websocket tasks with their commands and state">
-          <figcaption><strong>Tasks.</strong> A project's background commands, restarted when they crash or the code changes.</figcaption>
-        </figure>
-      </div>
+      <figure class="shot">
+        <img src="images/main-services-light.png" width="2200" height="1320" loading="lazy" alt="Services: PostgreSQL, Redis, Mail, Meilisearch and Object Storage in a list; beside it PostgreSQL's address, version, data folder and the .env lines for a Laravel app">
+        <figcaption><strong>Services.</strong> Each service shows where to connect, where its data is kept and the <code style="font-family:var(--mono);font-size:.9em">.env</code> lines to copy or write into a project.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="images/main-tasks-light.png" width="2200" height="1320" loading="lazy" alt="Tasks: sites in a list; beside it one site's queue, scheduler and websocket tasks, each with its state, command and log file, and the forwarding in effect">
+        <figcaption><strong>Tasks.</strong> A project's background commands, restarted when they crash or the code changes. A crashed one says why and offers Restart Now.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="images/main-devices-light.png" width="1776" height="1352" loading="lazy" alt="Devices: a switch to share sites on this network, a code to scan for the device setup page, and a tick for each shared site">
+        <figcaption><strong>Devices.</strong> Scan the code with a phone, follow two steps once, and your shared sites open there at their own addresses.</figcaption>
+      </figure>
     </section>
 
     <section id="start">
