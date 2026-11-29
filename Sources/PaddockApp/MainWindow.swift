@@ -241,7 +241,6 @@ private struct SettingsArea: View {
                 .fixedSize()
             }
             .padding([.top, .horizontal], 20)
-            .frame(maxWidth: 640)
             Group {
                 switch pane {
                 case .general: GeneralTab()
@@ -593,6 +592,7 @@ struct DevicesView: View {
                     get: { model.status?.lan?.enabled ?? false },
                     set: { on in Task { await model.perform(.lan(enabled: on)) } }))
                     .toggleStyle(.switch)
+                    .controlSize(.small)
                     .disabled(model.status == nil || model.isBusy(.lan(enabled: true)) || model.isBusy(.lan(enabled: false)))
                     .padding(.top, 18)
 
@@ -622,7 +622,7 @@ struct DevicesView: View {
                     Image(nsImage: code).interpolation(.none).resizable().frame(width: 168, height: 168)
                         .accessibilityLabel("QR code for \(url)")
                     Text(url).font(.system(.body, design: .monospaced)).textSelection(.enabled)
-                    Text("Scan it on the device, then follow the page: install the certificate, switch it on, and set the Wi-Fi proxy.")
+                    Text("Scan it on the device, then follow the page: install the certificate, turn on trust for it, and set the Wi-Fi proxy.")
                         .foregroundStyle(Theme.inkMuted)
                         .fixedSize(horizontal: false, vertical: true)
                     Button("Copy Setup Link") { model.copyLANLink(url) }

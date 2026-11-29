@@ -181,9 +181,15 @@ private struct LogEntryRow: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 2)
-        // A problem is marked by a bar and weight as well as by its word, never by colour alone.
-        .overlay(alignment: .leading) {
-            if entry.isProblem { Rectangle().fill(Theme.ink).frame(width: 3) }
+        // A problem is marked by the square that means "wrong" everywhere in the window, and by weight, as
+        // well as by its word: never by colour alone.
+        .overlay(alignment: .topLeading) {
+            if entry.isProblem {
+                RoundedRectangle(cornerRadius: 1.5).fill(Theme.badText)
+                    .frame(width: 6, height: 6)
+                    .padding(.leading, 3)
+                    .padding(.top, 9)
+            }
         }
     }
 }

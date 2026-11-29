@@ -57,9 +57,9 @@ struct MenuContentView: View {
             MenuDivider()
 
             if model.isRunning {
-                MenuRow("Stop", isEnabled: !model.isBusy(.stop)) { Task { await model.stop() } }
+                MenuRow("Stop Paddock", isEnabled: !model.isBusy(.stop)) { Task { await model.stop() } }
             } else {
-                MenuRow("Start", isEnabled: !model.isBusy(.start)) {
+                MenuRow("Start Paddock", isEnabled: !model.isBusy(.start)) {
                     Task { @MainActor in
                         guard AppDelegate.isLicenseAccepted else {
                             (NSApp.delegate as? AppDelegate)?.showLicenseAcceptance()

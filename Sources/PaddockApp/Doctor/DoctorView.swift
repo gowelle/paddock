@@ -10,8 +10,9 @@ struct DoctorView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            AreaHeader("Doctor", summary: "Walks the path to a site and names what is wrong")
-            HStack(spacing: 10) {
+            AreaHeader("Doctor", summary: "Walks the path to a site and names what is wrong") {
+              HStack(spacing: 8) {
+                if doctor.isChecking { ProgressView().controlSize(.small) }
                 Menu {
                     Picker("Site", selection: Binding(
                         get: { doctor.target },
@@ -38,8 +39,7 @@ struct DoctorView: View {
                 .accessibilityLabel(Text("Site to check"))
                 Button("Check again") { Task { await doctor.check() } }
                     .disabled(doctor.isChecking)
-                if doctor.isChecking { ProgressView().controlSize(.small) }
-                Spacer()
+              }
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {

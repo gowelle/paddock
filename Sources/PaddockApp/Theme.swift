@@ -19,7 +19,7 @@ enum Theme {
     /// Captions, details and the quiet error line.
     static let inkMuted = dynamic(light: 0x5F6876, dark: 0xA3ACB9)
     /// Selection and the primary fill: the one blue.
-    static let accent = dynamic(light: 0x2F6FD0, dark: 0x3F7FE0)
+    static let accent = dynamic(light: 0x2F6FD0, dark: 0x356FD0)
     /// Text on accent fills and on status lozenges.
     static let onAccent = dynamic(light: 0xFFFFFF, dark: 0xFFFFFF)
     /// The blue as text: links and tinted controls.

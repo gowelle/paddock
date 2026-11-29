@@ -10,11 +10,17 @@ struct MailView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            if !mail.isRunning, let text = mail.emptyListText {
+                EmptyArea(message: text, buttonTitle: mail.isAdded ? "Open Services" : "Add Mail in Services") {
+                    MainRouter.shared.open(.services)
+                }
+            } else {
             HSplitView {
                 MailList()
                     .frame(minWidth: 240, idealWidth: 300, maxWidth: 420, maxHeight: .infinity)
                 MailDetail()
                     .frame(minWidth: 420, maxWidth: .infinity, maxHeight: .infinity)
+            }
             }
             if let error = mail.lastError {
                 Rectangle().fill(Theme.line).frame(height: 1)
