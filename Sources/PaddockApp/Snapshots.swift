@@ -58,6 +58,14 @@ enum Snapshots {
             ("main-area-devices", AnyView(MainWindowView(area: .devices).environmentObject(overview).environmentObject(noMail)
                 .environmentObject(noDatabases).environmentObject(doctorModel(problems: false))
                 .environmentObject(logsModel(filter: "")).environmentObject(dumpsModel())), MainWindowView.size),
+            // Mail and Databases with something in them, as they are once their services run.
+            ("main-area-mail-full", AnyView(MainWindowView(area: .mail).environmentObject(overview)
+                .environmentObject(mailModel(reading: .text))
+                .environmentObject(noDatabases).environmentObject(doctorModel(problems: false))
+                .environmentObject(logsModel(filter: "")).environmentObject(dumpsModel())), MainWindowView.size),
+            ("main-area-databases-full", AnyView(MainWindowView(area: .databases).environmentObject(overview).environmentObject(noMail)
+                .environmentObject(databasesModel()).environmentObject(doctorModel(problems: false))
+                .environmentObject(logsModel(filter: "")).environmentObject(dumpsModel())), MainWindowView.size),
             ("main-window", AnyView(MainWindowView().environmentObject(overview).environmentObject(noMail)
                 .environmentObject(noDatabases).environmentObject(doctorModel(problems: false))
                 .environmentObject(logsModel(filter: "")).environmentObject(dumpsModel())), MainWindowView.size),

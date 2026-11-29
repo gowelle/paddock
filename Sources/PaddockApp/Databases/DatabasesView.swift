@@ -238,13 +238,15 @@ private struct DatabaseTablePane: View {
                     .font(Theme.heading(16))
                     .lineLimit(1)
                     .truncationMode(.middle)
+                    // The name is what the pane is about: the search field gives way before it does.
+                    .layoutPriority(2)
                 Spacer(minLength: 8)
                 if databases.table != nil {
                     TextField("Search rows", text: Binding(
                         get: { databases.rowSearch },
                         set: { text in databases.setRowSearch(text) }))
                         .textFieldStyle(.roundedBorder)
-                        .frame(width: 190)
+                        .frame(minWidth: 90, idealWidth: 190, maxWidth: 190)
                         .disabled(databases.draft != nil)
                         .help("Find rows with this text in any column, searched across the whole table")
                 }
@@ -268,6 +270,7 @@ private struct DatabaseTablePane: View {
                         } label: {
                             Label("New row", systemImage: "plus")
                         }
+                        .fixedSize()
                         .disabled(databases.draft != nil || databases.isSaving)
                         .help("Add a row at the end of this table")
                     } else if let note = databases.readOnlyNote {
@@ -278,6 +281,7 @@ private struct DatabaseTablePane: View {
                     }
                 }
                 Button("Reload") { Task { await databases.reload() } }
+                    .fixedSize()
                     .disabled(!databases.canReload)
                     .help("Read the databases and tables again")
             }
