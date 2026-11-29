@@ -641,12 +641,16 @@
         "AWS_DEFAULT_REGION=us-east-1",
         "AWS_BUCKET=paddock",
         "AWS_ENDPOINT=http://127.0.0.1:{port.main}",
+        "AWS_URL=https://storage.paddock.test/paddock",
+        "AWS_TEMPORARY_URL=https://storage.paddock.test",
         "AWS_USE_PATH_STYLE_ENDPOINT=true"
       ],
       "openURL": "http://127.0.0.1:{port.filer}/buckets/",
       "needsPHP": false,
       "notes": [
-        "SeaweedFS 4.17, an S3-compatible server. The key and secret are fixed, for development on this Mac only."
+        "SeaweedFS 4.17, an S3-compatible server. The key and secret are fixed, for development on this Mac only.",
+    "Browsers load files from https://storage.paddock.test, also on a device you share a site with.",
+    "For signed links, add 'temporary_url' => env('AWS_TEMPORARY_URL') to the s3 disk in config/filesystems.php."
       ],
       "configFiles": [
         {

@@ -564,7 +564,7 @@ you how far it got.
 | The page says "This site isn't shared from Paddock." | The site is not ticked for sharing | `paddock lan share <site>` |
 | The log shows `403` | The device asked for something that is not a shared site: another host, or a port no site uses | Nothing to fix unless it is a dev server; see hot reload above |
 | The page loads without styles or scripts, or never updates | The site is in dev mode and its dev server is on a loopback address | Restart the dev server after sharing is on; see hot reload above |
-| Images or files fail while the page itself loads | Their addresses point at a service on this Mac, such as object storage at `http://127.0.0.1:8333`. Services are never shared, and a loopback address means the device itself | Serve those files from the site (Laravel's `public` disk) while testing on a device |
+| Images or files fail while the page itself loads | Their addresses point at a service on this Mac, such as object storage at `http://127.0.0.1:8333`, which on the device is the device itself. Object storage has an address every device can load: `https://storage.paddock.test`. Set `AWS_URL` and `AWS_TEMPORARY_URL` as the service's `.env` lines give them, and add `'temporary_url' => env('AWS_TEMPORARY_URL')` to the `s3` disk in `config/filesystems.php` so signed links use it. |
 | It worked yesterday and not today | The Mac's address changed | Enter the new rules address from `paddock status` |
 
 From the Mac, this checks the listener end to end without a device:
@@ -737,7 +737,7 @@ initializes and starts a service with working defaults. There are no forms.
 | `postgres` | PostgreSQL | 18, 17, 16 | Includes PostGIS 3.6.4 (no raster or topology). |
 | `mysql` | MySQL | 9.7, 8.4 | Oracle's Community Server, `root` with no password. 8.4.11 is the last 8.4 release Oracle built for Intel Macs. |
 | `redis` | Redis (Valkey) | 9 | Valkey, a Redis-compatible server. Laravel's Redis client works unchanged. Bundled, so adding it needs no download. |
-| `storage` | Object Storage (S3) | 4 | SeaweedFS 4.17, S3-compatible. A `paddock` bucket is made for you; the key and secret are fixed, for development on this Mac only. |
+| `storage` | Object Storage (S3) | 4 | SeaweedFS 4.17, S3-compatible. A `paddock` bucket is made for you; the key and secret are fixed, for development on this Mac only. Browsers load files from `https://storage.paddock.test`, on this Mac and on a device you share a site with; other devices can read single files and nothing else. |
 | `meilisearch` | Meilisearch | 1.57 | A random master key is generated per instance and shown in its `.env`. Search indexes are tied to the series. |
 | `mail` | Mail (Mailpit) | 1 | An SMTP catcher on port 1025 with a web page and API on port 8025. Paddock's [Mail](#mail) reads from it. |
 

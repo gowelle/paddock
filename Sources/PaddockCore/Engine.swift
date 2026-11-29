@@ -595,7 +595,8 @@ public final class Engine: @unchecked Sendable {
                                to: paths.lanFiles,
                                devServers: LANDevServers(
                                    sites: Dictionary(shared.map { ($0.host, $0.path) }, uniquingKeysWith: { a, _ in a }),
-                                   reserved: reserved))
+                                   reserved: reserved),
+                               alsoProxied: storageAddress(state).map { [$0.host] } ?? [])
             syncDevServerCertificates(hosts: shared.filter(\.secured).map(\.host))
         } catch {
             log("could not write the LAN setup files: \(error.localizedDescription)")
@@ -803,6 +804,12 @@ public final class Engine: @unchecked Sendable {
         Set(([state.defaultPHP].compactMap { $0 } + state.phpPins.values).filter(installer.isInstalled))
     }
 
+    /// Where browsers reach the object storage service, once one is added: its HTTPS name and its S3 port.
+    func storageAddress(_ state: State) -> Caddyfile.StorageAddress? {
+        guard let port = state.services.first(where: { $0.kind == "storage" })?.ports["main"] else { return nil }
+        return Caddyfile.StorageAddress(host: Caddyfile.StorageAddress.host(tld: settings.tld), port: port)
+    }
+
     private func writeConfigs(_ state: State) throws {
         try RouterConfig.write(state: state, paths: paths, settings: settings)
         for v in versionsInUse(state) { try FPMConfig.write(version: v, paths: paths) }
@@ -812,14 +819,15 @@ public final class Engine: @unchecked Sendable {
         let lan = state.lanEnabled ? Caddyfile.LANSharing(sites: sites.filter(\.lan).map(\.name)) : nil
         var text = Caddyfile.render(sites: sites, defaultPHP: defaultPHP, paths: paths, settings: settings,
                                     namesAuthority: namesCertificateAuthority, proxies: proxies, dumpsTo: state.dumpsTo,
-                                    lan: lan)
+                                    lan: lan, storage: storageAddress(state))
         // Sites' proxy routes are checked before they are used: a config Caddy would refuse (or that can't be
         // checked) never replaces the one it serves; the sites are served without any routes, and say why.
         var refusal: String?
         if !proxies.isEmpty, let problem = validationProblem(text) {
             refusal = problem
             text = Caddyfile.render(sites: sites, defaultPHP: defaultPHP, paths: paths, settings: settings,
-                                    namesAuthority: namesCertificateAuthority, dumpsTo: state.dumpsTo, lan: lan)
+                                    namesAuthority: namesCertificateAuthority, dumpsTo: state.dumpsTo, lan: lan,
+                                    storage: storageAddress(state))
         }
         flagsLock.lock()
         rendered = (refusal == nil ? proxies : [:], refusal)

@@ -13,8 +13,10 @@ public enum LANFiles {
     /// root of Paddock's certificate authority; without one (no site is served over HTTPS yet) the
     /// certificate file is removed and the page leaves that step out.
     /// `devServers` is written beside them for the listener alone (`LANDevServers`); it is never served.
+    /// `alsoProxied` are names a shared site's pages load from (object storage): they go through Paddock like
+    /// the sites, and are not listed on the page as something to open.
     public static func write(hosts: [String], rootCertificate: URL?, to folder: URL,
-                             devServers: LANDevServers = LANDevServers()) throws {
+                             devServers: LANDevServers = LANDevServers(), alsoProxied: [String] = []) throws {
         let fm = FileManager.default
         try fm.createDirectory(at: folder, withIntermediateDirectories: true)
         try fm.setAttributes([.posixPermissions: 0o700], ofItemAtPath: folder.path)
@@ -28,7 +30,7 @@ public enum LANFiles {
         }
         try Data(devServers.text.utf8)
             .write(to: folder.appendingPathComponent(LANDevServers.fileName), options: .atomic)
-        try Data(pac(hosts: names).utf8).write(to: folder.appendingPathComponent(rules), options: .atomic)
+        try Data(pac(hosts: names + alsoProxied.sorted()).utf8).write(to: folder.appendingPathComponent(rules), options: .atomic)
         try Data(page(hosts: names, hasCertificate: certificate != nil).utf8)
             .write(to: folder.appendingPathComponent(setupPage), options: .atomic)
     }
