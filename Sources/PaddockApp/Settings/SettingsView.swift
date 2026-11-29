@@ -91,6 +91,9 @@ struct AreaHeader<Trailing: View>: View {
             Spacer(minLength: 12)
             trailing()
         }
+        // The same height with or without a control at the trailing edge, so the content below never shifts
+        // from one area to the next.
+        .frame(height: 30)
     }
 }
 

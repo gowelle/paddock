@@ -8,58 +8,70 @@ struct GeneralTab: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Form {
-                Section {
-                    Toggle("Start Paddock at login", isOn: Binding(
-                        get: { model.startsAtLogin },
-                        set: { on in Task { await model.setStartsAtLogin(on) } }))
-                        .disabled(!model.systemIntegrationEnabled)
-                    Caption(model.systemIntegrationEnabled ? AppModel.startsAtLoginCaption : AppModel.unavailableCaption)
-                }
-
-                Section("Sites folders") {
-                    ForEach(model.parked, id: \.self) { path in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    SettingsPanel("At login") {
                         HStack {
-                            Image(systemName: "folder")
-                                .foregroundStyle(Theme.inkMuted)
-                            Text(Self.abbreviated(path))
-                                .lineLimit(1)
-                                .truncationMode(.middle)
+                            Text("Start Paddock at login")
                             Spacer()
-                            Button {
-                                Task { await model.perform(.forget(path: path)) }
-                            } label: {
-                                Image(systemName: "minus.circle")
+                            Toggle("Start Paddock at login", isOn: Binding(
+                                get: { model.startsAtLogin },
+                                set: { on in Task { await model.setStartsAtLogin(on) } }))
+                                .labelsHidden()
+                                .toggleStyle(.switch)
+                                .controlSize(.small)
+                                .disabled(!model.systemIntegrationEnabled)
+                        }
+                        Caption(model.systemIntegrationEnabled ? AppModel.startsAtLoginCaption : AppModel.unavailableCaption)
+                    }
+
+                    SettingsPanel("Sites folders") {
+                        ForEach(model.parked, id: \.self) { path in
+                            HStack {
+                                Image(systemName: "folder")
+                                    .foregroundStyle(Theme.inkMuted)
+                                Text(Self.abbreviated(path))
+                                    .lineLimit(1)
+                                    .truncationMode(.middle)
+                                    .textSelection(.enabled)
+                                Spacer()
+                                Button("Remove") { Task { await model.perform(.forget(path: path)) } }
+                                    .controlSize(.small)
+                                    .help("Stop serving this folder's sites. The folder itself is not touched.")
                             }
-                            .buttonStyle(.borderless)
-                            .help("Stop serving this folder's sites")
+                            Rectangle().fill(Theme.line).frame(height: 1)
+                        }
+                        HStack(spacing: 12) {
+                            Button("Add Folder…", action: addFolder)
+                            Caption("Every folder inside one of these is served at its own .test address.")
                         }
                     }
-                    Button("Add Folder…", action: addFolder)
-                }
 
-                if !model.shellConfigured {
-                    Section {
-                        Button("Add Paddock to Terminal") { Task { await model.addToTerminal() } }
+                    if !model.shellConfigured {
+                        SettingsPanel("Terminal") {
+                            Button("Add Paddock to Terminal") { Task { await model.addToTerminal() } }
+                                .disabled(!model.systemIntegrationEnabled)
+                            Caption(model.systemIntegrationEnabled
+                                    ? "Lets new Terminal windows use php, composer and paddock."
+                                    : AppModel.unavailableCaption)
+                        }
+                    }
+
+                    SettingsPanel("Before Paddock") {
+                        Button("Restore Previous Setup…") { confirmingRestore = true }
                             .disabled(!model.systemIntegrationEnabled)
-                        Caption(model.systemIntegrationEnabled
-                                ? "Lets new Terminal windows use php, composer and paddock."
-                                : AppModel.unavailableCaption)
+                        if !model.systemIntegrationEnabled {
+                            Caption(AppModel.unavailableCaption)
+                        } else if let message = model.restoreMessage {
+                            Caption(message)
+                        } else {
+                            Caption("Stops serving sites and puts your .test DNS setting back as it was.")
+                        }
                     }
                 }
-
-                Section {
-                    Button("Restore Previous Setup…") { confirmingRestore = true }
-                        .disabled(!model.systemIntegrationEnabled)
-                    if !model.systemIntegrationEnabled {
-                        Caption(AppModel.unavailableCaption)
-                    } else if let message = model.restoreMessage {
-                        Caption(message)
-                    }
-                }
+                .padding(20)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .formStyle(.grouped)
-            .scrollContentBackground(.hidden)
             SettingsFooter()
         }
         .alert("Restore your previous setup?", isPresented: $confirmingRestore) {

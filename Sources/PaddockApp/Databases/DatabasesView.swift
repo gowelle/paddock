@@ -12,6 +12,10 @@ struct DatabasesView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            if !databases.isAdded {
+                EmptyArea(message: "No database service is added. Add PostgreSQL or MySQL in Services, then browse and edit its tables here.",
+                          buttonTitle: "Open Services") { MainRouter.shared.open(.services) }
+            } else {
             HSplitView {
                 DatabaseSidebar()
                     // No wider than leaves the table pane its 520 beside the main window's source list.
@@ -22,6 +26,7 @@ struct DatabasesView: View {
                     DatabaseConsole()
                         .frame(minHeight: 150, idealHeight: 210, maxHeight: 380)
                 }
+            }
             }
             if let error = databases.lastError {
                 Rectangle().fill(Theme.line).frame(height: 1)

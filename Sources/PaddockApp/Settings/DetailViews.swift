@@ -153,3 +153,50 @@ struct MasterColumn<Content: View>: View {
         .tableSurface()
     }
 }
+
+/// What an area shows when it has nothing to show yet: one centred line saying why, and the button that fixes it.
+struct EmptyArea: View {
+    let message: String
+    var buttonTitle: String?
+    var action: (() -> Void)?
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Text(verbatim: message)
+                .foregroundStyle(Theme.inkMuted)
+                .multilineTextAlignment(.center)
+                .textSelection(.enabled)
+                .frame(maxWidth: 420)
+            if let buttonTitle, let action {
+                Button(buttonTitle, action: action)
+            }
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Theme.ground)
+    }
+}
+
+/// A titled white panel of settings, ruled in hairlines like every table in the window.
+struct SettingsPanel<Content: View>: View {
+    let title: String
+    @ViewBuilder var content: () -> Content
+
+    init(_ title: String, @ViewBuilder content: @escaping () -> Content) {
+        self.title = title
+        self.content = content
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(Theme.inkMuted)
+            VStack(alignment: .leading, spacing: 8) { content() }
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: Theme.panelRadius).fill(Theme.surface))
+                .overlay(RoundedRectangle(cornerRadius: Theme.panelRadius).stroke(Theme.line))
+        }
+    }
+}
