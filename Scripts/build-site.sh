@@ -13,7 +13,7 @@ cp "$ROOT/site/social-preview.png" "$OUT/social-preview.png"
 cp "$ROOT/Resources/AppIcon.svg" "$OUT/icon.svg"
 cp "$ROOT/Resources/fonts/BricolageGrotesque.ttf" "$ROOT/Resources/fonts/BricolageGrotesque-OFL.txt" "$OUT/fonts/"
 for picture in menu-running-light menu-running-dark mail-text-light logs-light dumps-light \
-               settings-services-light settings-tasks-running-light; do
+               main-services-light main-tasks-light; do
   cp "$ROOT/docs/images/$picture.png" "$OUT/images/$picture.png"
 done
 # No Jekyll: the files are served as they are.
