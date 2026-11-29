@@ -88,9 +88,8 @@ site task, dumps, Doctor, share (a site on the network), device setup.
 
 - The name is Paddock. The app icon is a white paddock gate on a blue tile
   (`Resources/AppIcon.svg`, `Resources/AppIcon.icns`).
-- The app has no display typeface since the 0.8.0 redesign: every heading is the
-  system font. Bricolage Grotesque (`Resources/fonts/`) remains the website's
-  headline face until the website is redesigned.
+- Paddock has no display typeface: every heading, in the app and on the website,
+  is the system font.
 - The app's colours are defined once, in `Sources/PaddockApp/Theme.swift`, and
   follow light and dark appearance. New screens use it.
 - Voice: plain words. Interface text and messages say what happened and name

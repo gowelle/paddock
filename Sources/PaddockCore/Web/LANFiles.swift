@@ -75,7 +75,7 @@ public enum LANFiles {
             <style>
             :root{--ground:#ECEEF2;--surface:#FFF;--line:#C6CCD5;--ink:#1F2329;--muted:#5F6876;--link:#1F4FA3;--accent:#2F6FD0}
             @media (prefers-color-scheme:dark){:root{--ground:#1E2126;--surface:#2A2E35;--line:#3D434C;--ink:#E8EBF0;
-            --muted:#A3ACB9;--link:#8AB6FF;--accent:#3F7FE0}}
+            --muted:#A3ACB9;--link:#8AB6FF;--accent:#356FD0}}
             *{box-sizing:border-box}
             body{font:17px/1.5 -apple-system,system-ui,sans-serif;background:var(--ground);color:var(--ink);
             max-width:36rem;margin:0 auto;padding:1.5rem 1rem 3rem;-webkit-text-size-adjust:100%}
