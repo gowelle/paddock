@@ -86,7 +86,7 @@ site task, dumps, Doctor, share (a site on the network), device setup.
 
 ## Brand Commitments
 
-- The name is Paddock. The app icon is a paddock gate on a gold tile
+- The name is Paddock. The app icon is a white paddock gate on a blue tile
   (`Resources/AppIcon.svg`, `Resources/AppIcon.icns`).
 - The app has no display typeface since the 0.8.0 redesign: every heading is the
   system font. Bricolage Grotesque (`Resources/fonts/`) remains the website's
