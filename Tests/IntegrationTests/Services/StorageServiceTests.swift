@@ -129,6 +129,8 @@ final class StorageServiceTests: XCTestCase {
         XCTAssertEqual(running.env, [
             "FILESYSTEM_DISK=s3", "AWS_ACCESS_KEY_ID=paddock", "AWS_SECRET_ACCESS_KEY=paddock-secret",
             "AWS_DEFAULT_REGION=us-east-1", "AWS_BUCKET=paddock", "AWS_ENDPOINT=http://127.0.0.1:\(port)",
+            // The app talks to storage at the endpoint; browsers, on this Mac or another device, at its name.
+            "AWS_URL=https://storage.paddock.test/paddock", "AWS_TEMPORARY_URL=https://storage.paddock.test",
             "AWS_USE_PATH_STYLE_ENDPOINT=true",
         ])
 
