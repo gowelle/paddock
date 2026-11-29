@@ -1,465 +1,269 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-28T12:54:19.806Z",
+  "generatedAt": "2026-11-29T08:07:51.991Z",
   "title": "Design System: Paddock",
   "extensions": {
     "colorMeta": {
       "ground": {
         "role": "neutral",
         "displayName": "Ground",
-        "canonical": "oklch(91.7% 0.014 85)",
-        "tonalRamp": [
-          "#0d0b08",
-          "#282621",
-          "#48453e",
-          "#67635b",
-          "#8a867d",
-          "#aeaaa2",
-          "#d1cdc6",
-          "#f1eee8"
-        ]
+        "canonical": "oklch(94.9% 0.006 265)",
+        "tonalRamp": ["#0b0b0c", "#252628", "#444548", "#616367", "#84868a", "#a9abae", "#ccced0", "#eeeef0"]
       },
       "surface": {
         "role": "neutral",
         "displayName": "Surface",
-        "canonical": "oklch(95.3% 0.011 85)",
-        "tonalRamp": [
-          "#0c0b08",
-          "#282622",
-          "#474540",
-          "#66635d",
-          "#89867f",
-          "#aeaaa4",
-          "#d0cdc8",
-          "#f1eee9"
-        ]
-      },
-      "surface-sunken": {
-        "role": "neutral",
-        "displayName": "Surface Sunken",
-        "canonical": "oklch(87.4% 0.018 85)",
-        "tonalRamp": [
-          "#0d0b07",
-          "#292620",
-          "#48453d",
-          "#676359",
-          "#8b867b",
-          "#afaaa0",
-          "#d2cdc5",
-          "#f2eee7"
-        ]
+        "canonical": "oklch(100.0% 0.000 0)",
+        "tonalRamp": ["#0b0b0b", "#262626", "#454545", "#636363", "#868686", "#ababab", "#cecece", "#eeeeee"]
       },
       "line": {
         "role": "neutral",
         "displayName": "Line",
-        "canonical": "oklch(81.3% 0.022 83)",
-        "tonalRamp": [
-          "#0d0b06",
-          "#2a261f",
-          "#4a443b",
-          "#696257",
-          "#8d8578",
-          "#b1aa9e",
-          "#d3cdc2",
-          "#f3eee4"
-        ]
+        "canonical": "oklch(84.3% 0.014 258)",
+        "tonalRamp": ["#0a0b0e", "#23272b", "#41454c", "#5e646b", "#81878f", "#a6abb3", "#caced3", "#edeff1"]
       },
       "line-strong": {
         "role": "neutral",
         "displayName": "Line Strong",
-        "canonical": "oklch(58.4% 0.030 80)",
-        "tonalRamp": [
-          "#0e0a05",
-          "#2b261c",
-          "#4c4437",
-          "#6b6252",
-          "#908573",
-          "#b3a999",
-          "#d5cdbe",
-          "#f5ede1"
-        ]
+        "canonical": "oklch(66.8% 0.021 260)",
+        "tonalRamp": ["#090b0f", "#22272e", "#3f4550", "#5c6470", "#7f8793", "#a4abb7", "#c9ced6", "#eceff3"]
       },
       "ink": {
         "role": "neutral",
         "displayName": "Ink",
-        "canonical": "oklch(25.3% 0.027 69)",
-        "tonalRamp": [
-          "#0f0a06",
-          "#2c251d",
-          "#4d4339",
-          "#6d6155",
-          "#918475",
-          "#b5a99c",
-          "#d7ccc0",
-          "#f6ede3"
-        ]
+        "canonical": "oklch(25.5% 0.013 258)",
+        "tonalRamp": ["#0a0b0e", "#24272b", "#41454b", "#5f646b", "#81878e", "#a7abb2", "#cbced3", "#edeef1"]
       },
       "ink-muted": {
         "role": "neutral",
         "displayName": "Ink Muted",
-        "canonical": "oklch(43.9% 0.028 73)",
-        "tonalRamp": [
-          "#0f0a05",
-          "#2c251d",
-          "#4c4338",
-          "#6c6154",
-          "#918474",
-          "#b4a99b",
-          "#d6ccbf",
-          "#f6ede2"
-        ]
+        "canonical": "oklch(51.5% 0.025 259)",
+        "tonalRamp": ["#080b10", "#21272f", "#3e4551", "#5b6472", "#7d8795", "#a3abb8", "#c8ced8", "#ebeff4"]
       },
-      "honey": {
+      "accent": {
         "role": "primary",
-        "displayName": "Honey",
-        "canonical": "oklch(72.4% 0.143 80)",
-        "tonalRamp": [
-          "#1a0500",
-          "#3d1e00",
-          "#633c00",
-          "#885800",
-          "#b17a00",
-          "#d3a248",
-          "#f1c77e",
-          "#ffe9ab"
-        ]
+        "displayName": "Accent",
+        "canonical": "oklch(55.3% 0.164 259)",
+        "tonalRamp": ["#000729", "#00215d", "#023f92", "#1e5fbe", "#4384e7", "#73abff", "#a7d0ff", "#dbf0ff"]
       },
-      "on-honey": {
+      "on-accent": {
         "role": "primary",
-        "displayName": "On Honey",
-        "canonical": "oklch(25.3% 0.027 69)",
-        "tonalRamp": [
-          "#0f0a06",
-          "#2c251d",
-          "#4d4339",
-          "#6d6155",
-          "#918475",
-          "#b5a99c",
-          "#d7ccc0",
-          "#f6ede3"
-        ]
+        "displayName": "On Accent",
+        "canonical": "oklch(100.0% 0.000 0)",
+        "tonalRamp": ["#0b0b0b", "#262626", "#454545", "#636363", "#868686", "#ababab", "#cecece", "#eeeeee"]
       },
-      "honey-text": {
+      "accent-text": {
         "role": "primary",
-        "displayName": "Honey Text",
-        "canonical": "oklch(47.1% 0.099 76)",
-        "tonalRamp": [
-          "#160700",
-          "#372100",
-          "#5c3f0a",
-          "#805c21",
-          "#a77e3d",
-          "#c9a46e",
-          "#e9c899",
-          "#ffeac2"
-        ]
+        "displayName": "Accent Text",
+        "canonical": "oklch(44.5% 0.146 261)",
+        "tonalRamp": ["#000826", "#042257", "#16408a", "#2f5fb5", "#5184dd", "#7dabf9", "#adcfff", "#def0ff"]
       },
-      "pasture": {
+      "ok": {
         "role": "secondary",
-        "displayName": "Pasture",
-        "canonical": "oklch(46.9% 0.062 176)",
-        "tonalRamp": [
-          "#000f0b",
-          "#0d2d26",
-          "#264e44",
-          "#3f6e62",
-          "#5d9385",
-          "#88b6a9",
-          "#b0d8cc",
-          "#d5f7ed"
-        ]
+        "displayName": "OK",
+        "canonical": "oklch(54.8% 0.133 147)",
+        "tonalRamp": ["#001100", "#003105", "#005519", "#1c7732", "#469b55", "#78be81", "#abddb0", "#def6e0"]
       },
-      "pasture-tint": {
+      "ok-tint": {
         "role": "secondary",
-        "displayName": "Pasture Tint",
-        "canonical": "oklch(88.8% 0.023 164)",
-        "tonalRamp": [
-          "#070d0a",
-          "#202925",
-          "#3d4843",
-          "#596760",
-          "#7a8b83",
-          "#a0afa8",
-          "#c4d1cb",
-          "#e6f2ec"
-        ]
+        "displayName": "OK Tint",
+        "canonical": "oklch(90.3% 0.034 152)",
+        "tonalRamp": ["#070d08", "#1e2a21", "#394a3d", "#55695a", "#778c7c", "#9eb0a2", "#c4d2c7", "#eaf1eb"]
+      },
+      "ok-mark": {
+        "role": "secondary",
+        "displayName": "OK Mark",
+        "canonical": "oklch(54.8% 0.133 147)",
+        "tonalRamp": ["#001100", "#003105", "#005519", "#1c7732", "#469b55", "#78be81", "#abddb0", "#def6e0"]
+      },
+      "bad": {
+        "role": "tertiary",
+        "displayName": "Bad",
+        "canonical": "oklch(55.7% 0.185 29)",
+        "tonalRamp": ["#240000", "#550000", "#880000", "#b52019", "#df4d3f", "#fe8070", "#ffb2a4", "#ffe1da"]
+      },
+      "bad-text": {
+        "role": "tertiary",
+        "displayName": "Bad Text",
+        "canonical": "oklch(55.7% 0.185 29)",
+        "tonalRamp": ["#240000", "#550000", "#880000", "#b52019", "#df4d3f", "#fe8070", "#ffb2a4", "#ffe1da"]
+      },
+      "idle": {
+        "role": "neutral",
+        "displayName": "Idle",
+        "canonical": "oklch(55.6% 0.022 256)",
+        "tonalRamp": ["#090b0f", "#22272e", "#3e4650", "#5b6470", "#7e8793", "#a3acb7", "#c8ced6", "#eceff3"]
+      },
+      "surface-sunken": {
+        "role": "neutral",
+        "displayName": "Surface Sunken",
+        "canonical": "oklch(91.8% 0.009 265)",
+        "tonalRamp": ["#0a0b0d", "#25262a", "#434549", "#616368", "#83868c", "#a8abb0", "#ccced1", "#edeef0"]
       },
       "night": {
         "role": "neutral",
         "displayName": "Night",
-        "canonical": "oklch(22.5% 0.019 67)",
-        "tonalRamp": [
-          "#0e0a07",
-          "#2b2520",
-          "#4b443d",
-          "#6a6259",
-          "#8e847a",
-          "#b2a9a0",
-          "#d4ccc4",
-          "#f4ede6"
-        ]
+        "canonical": "oklch(25.5% 0.013 258)",
+        "tonalRamp": ["#0a0b0e", "#24272b", "#41454b", "#5f646b", "#81878e", "#a7abb2", "#cbced3", "#edeef1"]
       },
       "on-night": {
         "role": "neutral",
         "displayName": "On Night",
-        "canonical": "oklch(92.8% 0.023 82)",
-        "tonalRamp": [
-          "#0e0b06",
-          "#2a261e",
-          "#4a443a",
-          "#696256",
-          "#8d8577",
-          "#b1aa9d",
-          "#d3cdc2",
-          "#f3eee4"
-        ]
+        "canonical": "oklch(93.9% 0.007 261)",
+        "tonalRamp": ["#0a0b0d", "#252629", "#434549", "#616368", "#84868b", "#a8abaf", "#ccced1", "#edeef0"]
       },
       "on-night-muted": {
         "role": "neutral",
         "displayName": "On Night Muted",
-        "canonical": "oklch(74.4% 0.035 79)",
-        "tonalRamp": [
-          "#0f0a04",
-          "#2c251a",
-          "#4d4435",
-          "#6d6250",
-          "#918470",
-          "#b5a997",
-          "#d7ccbc",
-          "#f6eddf"
-        ]
+        "canonical": "oklch(74.1% 0.021 257)",
+        "tonalRamp": ["#090b0f", "#22272e", "#3f464f", "#5c6470", "#7e8793", "#a4abb6", "#c9ced6", "#eceff3"]
       },
-      "on-night-honey": {
+      "on-night-accent": {
         "role": "neutral",
-        "displayName": "On Night Honey",
-        "canonical": "oklch(77.8% 0.137 82)",
-        "tonalRamp": [
-          "#190600",
-          "#3b2000",
-          "#603d00",
-          "#855a00",
-          "#ae7c00",
-          "#cfa34d",
-          "#eec881",
-          "#ffeaae"
-        ]
+        "displayName": "On Night Accent",
+        "canonical": "oklch(77.3% 0.115 260)",
+        "tonalRamp": ["#010a21", "#0d254d", "#22437c", "#3a62a4", "#5c86cb", "#87ace9", "#b4cffc", "#e1efff"]
       },
       "ground-dark": {
         "role": "neutral",
         "displayName": "Ground Dark",
-        "canonical": "oklch(20.3% 0.013 78)",
-        "tonalRamp": [
-          "#0d0b08",
-          "#292622",
-          "#48443f",
-          "#67635c",
-          "#8a857e",
-          "#afaaa3",
-          "#d1cdc7",
-          "#f1eee9"
-        ]
+        "canonical": "oklch(24.7% 0.010 261)",
+        "tonalRamp": ["#0a0b0d", "#24272a", "#42454a", "#606369", "#83868d", "#a8abb1", "#cbced2", "#edeef1"]
       },
       "surface-dark": {
         "role": "neutral",
         "displayName": "Surface Dark",
-        "canonical": "oklch(24.7% 0.019 78)",
-        "tonalRamp": [
-          "#0d0b07",
-          "#2a2620",
-          "#49443d",
-          "#696259",
-          "#8c857a",
-          "#b0aaa0",
-          "#d3cdc4",
-          "#f3eee6"
-        ]
-      },
-      "surface-sunken-dark": {
-        "role": "neutral",
-        "displayName": "Surface Sunken Dark",
-        "canonical": "oklch(17.0% 0.011 80)",
-        "tonalRamp": [
-          "#0c0b09",
-          "#282623",
-          "#474540",
-          "#66635d",
-          "#8a867f",
-          "#aeaaa4",
-          "#d0cdc8",
-          "#f1eee9"
-        ]
+        "canonical": "oklch(30.0% 0.014 262)",
+        "tonalRamp": ["#0a0b0e", "#24272b", "#41454c", "#5f636b", "#82868f", "#a7abb2", "#cbced3", "#edeef1"]
       },
       "line-dark": {
         "role": "neutral",
         "displayName": "Line Dark",
-        "canonical": "oklch(32.2% 0.023 78)",
-        "tonalRamp": [
-          "#0e0b06",
-          "#2a261e",
-          "#4a443a",
-          "#6a6256",
-          "#8e8577",
-          "#b2aa9d",
-          "#d4cdc2",
-          "#f4ede4"
-        ]
+        "canonical": "oklch(38.1% 0.017 258)",
+        "tonalRamp": ["#090b0e", "#23272c", "#40454e", "#5d646d", "#808791", "#a5abb4", "#caced5", "#eceff2"]
       },
       "line-strong-dark": {
         "role": "neutral",
         "displayName": "Line Strong Dark",
-        "canonical": "oklch(59.3% 0.036 79)",
-        "tonalRamp": [
-          "#0f0a04",
-          "#2d251a",
-          "#4d4334",
-          "#6d614f",
-          "#92846e",
-          "#b5a996",
-          "#d7ccbb",
-          "#f7edde"
-        ]
+        "canonical": "oklch(61.4% 0.024 259)",
+        "tonalRamp": ["#090b10", "#22272f", "#3e4551", "#5b6471", "#7e8795", "#a3abb8", "#c8ced7", "#eceff3"]
       },
       "ink-dark": {
         "role": "neutral",
         "displayName": "Ink Dark",
-        "canonical": "oklch(92.8% 0.023 82)",
-        "tonalRamp": [
-          "#0e0b06",
-          "#2a261e",
-          "#4a443a",
-          "#696256",
-          "#8d8577",
-          "#b1aa9d",
-          "#d3cdc2",
-          "#f3eee4"
-        ]
+        "canonical": "oklch(93.9% 0.007 261)",
+        "tonalRamp": ["#0a0b0d", "#252629", "#434549", "#616368", "#84868b", "#a8abaf", "#ccced1", "#edeef0"]
       },
       "ink-muted-dark": {
         "role": "neutral",
         "displayName": "Ink Muted Dark",
-        "canonical": "oklch(74.4% 0.035 79)",
-        "tonalRamp": [
-          "#0f0a04",
-          "#2c251a",
-          "#4d4435",
-          "#6d6250",
-          "#918470",
-          "#b5a997",
-          "#d7ccbc",
-          "#f6eddf"
-        ]
+        "canonical": "oklch(74.1% 0.021 257)",
+        "tonalRamp": ["#090b0f", "#22272e", "#3f464f", "#5c6470", "#7e8793", "#a4abb6", "#c9ced6", "#eceff3"]
       },
-      "honey-dark": {
+      "accent-dark": {
         "role": "primary",
-        "displayName": "Honey Dark",
-        "canonical": "oklch(77.8% 0.137 82)",
-        "tonalRamp": [
-          "#190600",
-          "#3b2000",
-          "#603d00",
-          "#855a00",
-          "#ae7c00",
-          "#cfa34d",
-          "#eec881",
-          "#ffeaae"
-        ]
+        "displayName": "Accent Dark",
+        "canonical": "oklch(55.5% 0.162 260)",
+        "tonalRamp": ["#000729", "#00215c", "#0b3f91", "#255ebd", "#4883e6", "#76abff", "#a9cfff", "#dcf0ff"]
       },
-      "honey-text-dark": {
+      "accent-text-dark": {
         "role": "primary",
-        "displayName": "Honey Text Dark",
-        "canonical": "oklch(80.1% 0.127 83)",
-        "tonalRamp": [
-          "#180600",
-          "#392100",
-          "#5e3e00",
-          "#825b00",
-          "#aa7e0f",
-          "#cca456",
-          "#ebc987",
-          "#ffeab3"
-        ]
+        "displayName": "Accent Text Dark",
+        "canonical": "oklch(77.3% 0.115 260)",
+        "tonalRamp": ["#010a21", "#0d254d", "#22437c", "#3a62a4", "#5c86cb", "#87ace9", "#b4cffc", "#e1efff"]
       },
-      "pasture-dark": {
+      "ok-dark": {
         "role": "secondary",
-        "displayName": "Pasture Dark",
-        "canonical": "oklch(73.8% 0.065 173)",
-        "tonalRamp": [
-          "#000f0a",
-          "#0c2d24",
-          "#264e42",
-          "#3e6e60",
-          "#5c9382",
-          "#87b7a7",
-          "#afd8cb",
-          "#d4f8ec"
-        ]
+        "displayName": "OK Dark",
+        "canonical": "oklch(54.8% 0.133 147)",
+        "tonalRamp": ["#001100", "#003105", "#005519", "#1c7732", "#469b55", "#78be81", "#abddb0", "#def6e0"]
       },
-      "pasture-tint-dark": {
+      "ok-tint-dark": {
         "role": "secondary",
-        "displayName": "Pasture Tint Dark",
-        "canonical": "oklch(29.7% 0.037 175)",
-        "tonalRamp": [
-          "#040e0b",
-          "#1a2a26",
-          "#354a44",
-          "#506a62",
-          "#708e85",
-          "#97b2aa",
-          "#bdd4cd",
-          "#e0f4ee"
-        ]
+        "displayName": "OK Tint Dark",
+        "canonical": "oklch(32.3% 0.051 151)",
+        "tonalRamp": ["#050e07", "#192c1d", "#324c39", "#4d6c55", "#708f77", "#97b39d", "#c0d4c4", "#e7f2e9"]
+      },
+      "ok-mark-dark": {
+        "role": "secondary",
+        "displayName": "OK Mark Dark",
+        "canonical": "oklch(70.2% 0.158 148)",
+        "tonalRamp": ["#001200", "#003300", "#00580c", "#007a27", "#2d9f4b", "#6ac27a", "#a3dfab", "#daf8dd"]
+      },
+      "bad-dark": {
+        "role": "tertiary",
+        "displayName": "Bad Dark",
+        "canonical": "oklch(58.6% 0.176 28)",
+        "tonalRamp": ["#230000", "#530000", "#860205", "#b22721", "#dc5145", "#fb8274", "#ffb3a7", "#ffe2db"]
+      },
+      "bad-text-dark": {
+        "role": "tertiary",
+        "displayName": "Bad Text Dark",
+        "canonical": "oklch(70.7% 0.151 27)",
+        "tonalRamp": ["#210000", "#4e0305", "#7e1918", "#a83630", "#d25c52", "#f1897e", "#ffb7ae", "#ffe4de"]
+      },
+      "idle-dark": {
+        "role": "neutral",
+        "displayName": "Idle Dark",
+        "canonical": "oklch(51.5% 0.025 259)",
+        "tonalRamp": ["#080b10", "#21272f", "#3e4551", "#5b6472", "#7d8795", "#a3abb8", "#c8ced8", "#ebeff4"]
+      },
+      "surface-sunken-dark": {
+        "role": "neutral",
+        "displayName": "Surface Sunken Dark",
+        "canonical": "oklch(20.9% 0.009 264)",
+        "tonalRamp": ["#0a0b0d", "#252629", "#434549", "#616368", "#83868b", "#a8abaf", "#ccced1", "#edeef0"]
       },
       "night-dark": {
         "role": "neutral",
         "displayName": "Night Dark",
-        "canonical": "oklch(15.0% 0.009 86)",
-        "tonalRamp": [
-          "#0c0b09",
-          "#282623",
-          "#474541",
-          "#65635e",
-          "#898680",
-          "#adaaa5",
-          "#d0cdc9",
-          "#f0eeea"
-        ]
+        "canonical": "oklch(19.1% 0.009 264)",
+        "tonalRamp": ["#0a0b0d", "#252629", "#434549", "#616368", "#83868c", "#a8abb0", "#ccced1", "#edeef0"]
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "The one headline of a web page."
+        "purpose": "The one headline of the website."
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Section headings on web pages."
+        "purpose": "Section headings on the website."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "The product name in the app's About window; app headings use Theme.heading(size)."
+        "purpose": "The name of an area in its header: Theme.heading(22), the system font in bold."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Running text on the web; the app uses the system's text styles unchanged."
+        "purpose": "Rows, values, menus and controls in the app: the system's body style unchanged."
+      },
+      "body-web": {
+        "displayName": "Body (web)",
+        "purpose": "Running text on the website and the device setup page."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Buttons, navigation and the eyebrow line on the web."
+        "purpose": "The heading of a group in a detail pane and of a settings panel, in Ink Muted."
+      },
+      "lozenge": {
+        "displayName": "Lozenge",
+        "purpose": "The text in a status lozenge, in On Accent."
       },
       "mono": {
         "displayName": "Mono",
-        "purpose": "Commands, paths and task lines."
+        "purpose": "Addresses, ports, commands, .env lines, log lines and message source."
       }
     },
     "shadows": [
       {
         "name": "screenshot",
-        "value": "0 12px 32px rgba(43, 32, 20, 0.18), 0 2px 6px rgba(43, 32, 20, 0.1)",
-        "purpose": "Under app screenshots on web pages only. The app draws no shadows."
+        "value": "0 14px 34px rgba(31, 35, 41, 0.16), 0 2px 6px rgba(31, 35, 41, 0.1)",
+        "purpose": "Under app screenshots on the website only. The app draws no shadows."
       },
       {
         "name": "screenshot-dark",
-        "value": "0 12px 32px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.4)",
+        "value": "0 14px 34px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4)",
         "purpose": "The same, in dark appearance."
       }
     ],
@@ -467,7 +271,7 @@
       {
         "name": "button-hover",
         "value": "filter 120ms ease",
-        "purpose": "Web buttons brighten slightly on hover. Nothing else on a web page moves; the app uses the system's own motion."
+        "purpose": "The website's button brightens slightly on hover, only when reduced motion is not asked for. Nothing else on a web page moves; the app uses the system's own motion."
       }
     ],
     "breakpoints": [
@@ -483,117 +287,143 @@
   },
   "components": [
     {
+      "name": "Status lozenge",
+      "kind": "chip",
+      "refersTo": "status-lozenge-running",
+      "description": "One per site and service on the Overview: green running, red needs attention, grey stopped, with a mark and words for the last two.",
+      "html": "<div class=\"ds-lozenges\"><span class=\"ds-lozenge ds-lozenge-bad\"><svg width=\"3\" height=\"10\" viewBox=\"0 0 3 10\" aria-hidden=\"true\"><path d=\"M1.5 0.8v5\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><circle cx=\"1.5\" cy=\"8.8\" r=\"1.1\" fill=\"currentColor\"/></svg>shop.test · queue crashed</span><span class=\"ds-lozenge ds-lozenge-idle\"><svg width=\"7\" height=\"8\" viewBox=\"0 0 7 8\" aria-hidden=\"true\"><rect x=\"0\" y=\"0\" width=\"2.4\" height=\"8\" rx=\"0.6\" fill=\"currentColor\"/><rect x=\"4.6\" y=\"0\" width=\"2.4\" height=\"8\" rx=\"0.6\" fill=\"currentColor\"/></svg>Object Storage (S3) · stopped</span><span class=\"ds-lozenge\">blog.test</span><span class=\"ds-lozenge\">PostgreSQL 18</span></div>",
+      "css": ".ds-lozenges { display: flex; flex-wrap: wrap; gap: 8px; } .ds-lozenge { display: inline-flex; align-items: center; gap: 5px; padding: 3.5px 11px; border-radius: 999px; background: #2e8540; color: #ffffff; font: 700 11px/1.3 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', system-ui, sans-serif; white-space: nowrap; } .ds-lozenge-bad { background: #c9372c; } .ds-lozenge-idle { background: #6b7480; }"
+    },
+    {
+      "name": "Running bar",
+      "kind": "custom",
+      "refersTo": "running-bar",
+      "description": "How much of what Paddock runs is running, as a bar and again in words under it.",
+      "html": "<div class=\"ds-running\"><div class=\"ds-running-bar\" aria-hidden=\"true\"><i class=\"ds-running-ok\"></i><i class=\"ds-running-bad\"></i></div><p class=\"ds-running-words\">9 of 11 running · 1 needs attention · 1 stopped</p></div>",
+      "css": ".ds-running { width: 420px; } .ds-running-bar { display: flex; gap: 1px; height: 12px; background: #ffffff; border: 1px solid #c6ccd5; border-radius: 999px; overflow: hidden; } .ds-running-ok { width: 82%; background: #2e8540; } .ds-running-bad { width: 9%; background: #c9372c; } .ds-running-words { margin: 6px 0 0; font: 400 10px/1.3 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', system-ui, sans-serif; color: #5f6876; }"
+    },
+    {
+      "name": "Status dot",
+      "kind": "chip",
+      "refersTo": "status-lozenge-running",
+      "description": "Running, blocked and stopped differ in shape as well as colour.",
+      "html": "<div class=\"ds-status\"><span><i class=\"ds-dot ds-dot-running\"></i>Running</span><span><i class=\"ds-dot ds-dot-blocked\"></i>Blocked</span><span><i class=\"ds-dot ds-dot-stopped\"></i>Stopped</span></div>",
+      "css": ".ds-status { display: flex; gap: 24px; font: 13px/1.3 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', system-ui, sans-serif; color: #1f2329; } .ds-status span { display: inline-flex; align-items: center; gap: 6px; } .ds-dot { box-sizing: border-box; flex: none; width: 8px; height: 8px; margin: 3px; } .ds-dot-running { border-radius: 50%; background: #2e8540; box-shadow: 0 0 0 3px #cfe6d4; } .ds-dot-blocked { border-radius: 1.5px; background: #c9372c; } .ds-dot-stopped { border-radius: 50%; border: 2px solid #8d95a2; }"
+    },
+    {
+      "name": "Panel with rows",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "A white hairline panel on the grey ground; each row opens its area.",
+      "html": "<div class=\"ds-panel-ground\"><div class=\"ds-panel\"><button class=\"ds-panel-row\"><i class=\"ds-dot ds-dot-blocked\"></i><b>shop.test</b><span class=\"ds-panel-bad\">queue crashed</span><svg class=\"ds-chev\" width=\"7\" height=\"10\" viewBox=\"0 0 7 10\" aria-hidden=\"true\"><path d=\"M1.5 1l4 4-4 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button><button class=\"ds-panel-row\"><i class=\"ds-dot ds-dot-running\"></i><b>blog.test</b><span>PHP 8.5</span><svg class=\"ds-chev\" width=\"7\" height=\"10\" viewBox=\"0 0 7 10\" aria-hidden=\"true\"><path d=\"M1.5 1l4 4-4 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button><button class=\"ds-panel-row\"><i class=\"ds-dot ds-dot-stopped\"></i><b>wiki.test</b><span>PHP 8.5</span><svg class=\"ds-chev\" width=\"7\" height=\"10\" viewBox=\"0 0 7 10\" aria-hidden=\"true\"><path d=\"M1.5 1l4 4-4 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button></div></div>",
+      "css": ".ds-panel-ground { padding: 20px; background: #eceef2; } .ds-panel { width: 360px; background: #ffffff; border: 1px solid #c6ccd5; border-radius: 4px; overflow: hidden; } .ds-panel-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 14px; border: 0; background: transparent; color: #1f2329; font: 400 13px/1.3 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', system-ui, sans-serif; text-align: left; cursor: default; } .ds-panel-row + .ds-panel-row { border-top: 1px solid #c6ccd5; } .ds-panel-row b { flex: 1; font-weight: 600; } .ds-panel-row span { color: #5f6876; } .ds-panel-row .ds-panel-bad { color: #c9372c; font-weight: 600; } .ds-panel-row .ds-chev { color: #8d95a2; } .ds-panel-row:focus-visible { outline: 2px solid #1f4fa3; outline-offset: -2px; } .ds-dot { box-sizing: border-box; flex: none; width: 8px; height: 8px; margin: 3px; } .ds-dot-running { border-radius: 50%; background: #2e8540; box-shadow: 0 0 0 3px #cfe6d4; } .ds-dot-blocked { border-radius: 1.5px; background: #c9372c; } .ds-dot-stopped { border-radius: 50%; border: 2px solid #8d95a2; }"
+    },
+    {
+      "name": "List row",
+      "kind": "nav",
+      "refersTo": "master-row",
+      "description": "A row in the list beside a detail pane; the chosen row fills with the one blue.",
+      "html": "<div class=\"ds-master\"><button class=\"ds-master-row ds-master-row-selected\" aria-pressed=\"true\"><i class=\"ds-dot ds-dot-running\"></i><span><b>PostgreSQL 18</b><small>running</small></span><code>5432</code></button><button class=\"ds-master-row\"><i class=\"ds-dot ds-dot-running\"></i><span><b>Redis (Valkey)</b><small>running</small></span><code>6379</code></button><button class=\"ds-master-row\"><i class=\"ds-dot ds-dot-stopped\"></i><span><b>Object Storage (S3)</b><small>stopped</small></span><code>8333</code></button></div>",
+      "css": ".ds-master { width: 270px; padding: 6px; background: #ffffff; border: 1px solid #c6ccd5; border-radius: 4px; display: grid; gap: 2px; } .ds-master-row { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border: 0; border-radius: 5px; background: transparent; color: #1f2329; font: 500 13px/1.3 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', system-ui, sans-serif; text-align: left; cursor: default; } .ds-master-row span { flex: 1; display: grid; gap: 1px; } .ds-master-row b { font-weight: 500; } .ds-master-row small { font-size: 10px; font-weight: 400; color: #5f6876; } .ds-master-row code { font: 400 10px/1 'SF Mono', ui-monospace, Menlo, Consolas, monospace; color: #5f6876; } .ds-master-row:focus-visible { outline: 2px solid #1f4fa3; outline-offset: -2px; } .ds-master-row-selected { background: #2f6fd0; color: #ffffff; } .ds-master-row-selected small, .ds-master-row-selected code { color: #ffffff; } .ds-dot { box-sizing: border-box; flex: none; width: 8px; height: 8px; margin: 3px; } .ds-dot-running { border-radius: 50%; background: #2e8540; box-shadow: 0 0 0 3px #cfe6d4; } .ds-dot-blocked { border-radius: 1.5px; background: #c9372c; } .ds-dot-stopped { border-radius: 50%; border: 2px solid #8d95a2; }"
+    },
+    {
+      "name": "Detail group",
+      "kind": "custom",
+      "refersTo": "code-block",
+      "description": "A labelled group in a detail pane: name and value pairs, and a code block for text to copy exactly.",
+      "html": "<div class=\"ds-detail\"><h4>Connect</h4><p><span>Address</span><code>127.0.0.1:5432</code></p><h4>.env for a Laravel app</h4><pre class=\"ds-code\">DB_CONNECTION=pgsql\nDB_HOST=127.0.0.1\nDB_PORT=5432</pre></div>",
+      "css": ".ds-detail { width: 380px; padding: 14px; background: #ffffff; border: 1px solid #c6ccd5; border-radius: 4px; font: 400 13px/1.3 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', system-ui, sans-serif; color: #1f2329; } .ds-detail h4 { margin: 0 0 8px; font: 600 11px/1.3 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', system-ui, sans-serif; color: #5f6876; } .ds-detail p { display: flex; gap: 12px; margin: 0 0 16px; } .ds-detail p span { width: 130px; color: #5f6876; } .ds-detail p code { font: 400 13px/1.3 'SF Mono', ui-monospace, Menlo, Consolas, monospace; } .ds-code { margin: 0; padding: 10px; background: #eceef2; border: 1px solid #c6ccd5; border-radius: 4px; font: 400 12px/1.4 'SF Mono', ui-monospace, Menlo, Consolas, monospace; user-select: all; }"
+    },
+    {
       "name": "Menu",
       "kind": "nav",
       "refersTo": "menu-row",
-      "description": "The menu-bar menu: a status line, then full-width rows that fill with Honey on hover.",
-      "html": "<div class=\"ds-menu\"><div class=\"ds-menu-status\"><span class=\"ds-dot-running\"></span>Running</div><hr class=\"ds-menu-rule\"><button class=\"ds-menu-row\">Sites<span>›</span></button><button class=\"ds-menu-row\">PHP 8.5<span>›</span></button><hr class=\"ds-menu-rule\"><button class=\"ds-menu-row\">Logs</button><button class=\"ds-menu-row\">Open Sites Folder</button><button class=\"ds-menu-row\" disabled>Stop</button></div>",
-      "css": ".ds-menu { width: 280px; padding: 5px 0; background: #f3efe7; border: 1px solid #c9c1b2; border-radius: 10px; font: 13px/1.3 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', system-ui, sans-serif; color: #2b2014; } .ds-menu-status { display: flex; align-items: center; gap: 10px; padding: 5px 15px; } .ds-dot-running { width: 8px; height: 8px; border-radius: 50%; background: #2f6659; box-shadow: 0 0 0 3px #cddfd6; } .ds-menu-rule { border: 0; height: 1px; background: #c9c1b2; margin: 4px 12px; } .ds-menu-row { display: flex; justify-content: space-between; width: calc(100% - 10px); margin: 0 5px; padding: 3px 7px; border: 0; border-radius: 4px; background: transparent; color: #2b2014; font: inherit; text-align: left; cursor: default; } .ds-menu-row:hover, .ds-menu-row:focus-visible, .ds-menu-row:active { background: #d49a1e; color: #2b2014; outline: none; } .ds-menu-row:disabled { color: #5c5041; opacity: 0.6; background: transparent; }"
-    },
-    {
-      "name": "Table surface",
-      "kind": "card",
-      "refersTo": "table-surface",
-      "description": "A settings table on Surface with a hairline edge, in place of the system's white.",
-      "html": "<div class=\"ds-table\"><div class=\"ds-table-head\"><span>Site</span><span>Secure</span><span>PHP</span></div><div class=\"ds-table-row\"><a href=\"#\">blog.test</a><input type=\"checkbox\" checked aria-label=\"Secure blog.test\"><span class=\"ds-table-pop\">Default (8.5)</span></div><div class=\"ds-table-row\"><a href=\"#\">shop.test</a><input type=\"checkbox\" aria-label=\"Secure shop.test\"><span class=\"ds-table-pop\">PHP 8.4</span></div></div>",
-      "css": ".ds-table { width: 420px; background: #f3efe7; border: 1px solid #c9c1b2; border-radius: 10px; overflow: hidden; font: 13px/1.3 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', system-ui, sans-serif; color: #2b2014; } .ds-table-head, .ds-table-row { display: grid; grid-template-columns: 1fr 70px 130px; align-items: center; gap: 12px; padding: 8px 12px; } .ds-table-head { border-bottom: 1px solid #c9c1b2; } .ds-table-row + .ds-table-row { border-top: 1px solid #c9c1b2; } .ds-table a { color: #7a5200; text-decoration: none; } .ds-table a:hover, .ds-table a:focus-visible { text-decoration: underline; outline: none; } .ds-table input { accent-color: #2f6659; } .ds-table-pop { padding: 2px 8px; border: 1px solid #857a68; border-radius: 6px; background: #e8e3d9; }"
+      "description": "The menu-bar menu: a status line, then full-width rows that fill with the blue on hover.",
+      "html": "<div class=\"ds-menu\"><div class=\"ds-menu-status\"><i class=\"ds-dot ds-dot-running\"></i>Running</div><hr class=\"ds-menu-rule\"><button class=\"ds-menu-row\">Open Paddock</button><button class=\"ds-menu-row\">Sites<svg class=\"ds-chev\" width=\"7\" height=\"10\" viewBox=\"0 0 7 10\" aria-hidden=\"true\"><path d=\"M1.5 1l4 4-4 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button><button class=\"ds-menu-row\">PHP 8.5<svg class=\"ds-chev\" width=\"7\" height=\"10\" viewBox=\"0 0 7 10\" aria-hidden=\"true\"><path d=\"M1.5 1l4 4-4 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button><hr class=\"ds-menu-rule\"><button class=\"ds-menu-row\">Stop Paddock</button><button class=\"ds-menu-row\">Settings…</button><hr class=\"ds-menu-rule\"><button class=\"ds-menu-row\">About Paddock</button><button class=\"ds-menu-row\" disabled>Check for Updates…</button><button class=\"ds-menu-row\">Quit</button></div>",
+      "css": ".ds-menu { width: 280px; padding: 5px 0; background: #ffffff; border: 1px solid #c6ccd5; font: 13px/1.3 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', system-ui, sans-serif; color: #1f2329; } .ds-menu-status { display: flex; align-items: center; gap: 6px; padding: 5px 12px; } .ds-menu-rule { border: 0; height: 1px; background: #c6ccd5; margin: 4px 12px; } .ds-menu-row { display: flex; justify-content: space-between; align-items: center; width: calc(100% - 10px); margin: 0 5px; padding: 3px 7px; border: 0; border-radius: 4px; background: transparent; color: #1f2329; font: inherit; text-align: left; cursor: default; } .ds-menu-row:hover, .ds-menu-row:focus-visible, .ds-menu-row:active { background: #2f6fd0; color: #ffffff; outline: none; } .ds-menu-row:disabled { color: #5f6876; opacity: 0.6; background: transparent; } .ds-dot { box-sizing: border-box; flex: none; width: 8px; height: 8px; margin: 3px; } .ds-dot-running { border-radius: 50%; background: #2e8540; box-shadow: 0 0 0 3px #cfe6d4; } .ds-dot-blocked { border-radius: 1.5px; background: #c9372c; } .ds-dot-stopped { border-radius: 50%; border: 2px solid #8d95a2; }"
     },
     {
       "name": "Primary button (web)",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The one filled action on a web page.",
+      "description": "The one filled action on the website: Copy, beside the install command.",
       "html": "<button class=\"ds-btn-primary\">Copy</button>",
-      "css": ".ds-btn-primary { border: 1px solid #7a5200; background: #d49a1e; color: #2b2014; font: 600 14px/1 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', system-ui, sans-serif; padding: 10px 16px; border-radius: 10px; cursor: pointer; transition: filter 120ms ease; } .ds-btn-primary:hover { filter: brightness(1.06); } .ds-btn-primary:focus-visible { outline: 2px solid #7a5200; outline-offset: 2px; } .ds-btn-primary:active { filter: brightness(0.97); }"
-    },
-    {
-      "name": "Quiet button (web)",
-      "kind": "button",
-      "refersTo": "button-quiet",
-      "description": "A secondary action beside the primary one.",
-      "html": "<button class=\"ds-btn-quiet\">View on GitHub</button>",
-      "css": ".ds-btn-quiet { border: 1px solid #857a68; background: #f3efe7; color: #2b2014; font: 600 14px/1 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', system-ui, sans-serif; padding: 10px 16px; border-radius: 10px; cursor: pointer; transition: filter 120ms ease; } .ds-btn-quiet:hover { filter: brightness(1.06); } .ds-btn-quiet:focus-visible { outline: 2px solid #7a5200; outline-offset: 2px; }"
+      "css": ".ds-btn-primary { border: 1px solid #1f4fa3; background: #2f6fd0; color: #ffffff; font: 600 14px/1 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', system-ui, sans-serif; padding: 10px 16px; border-radius: 6px; cursor: pointer; } @media (prefers-reduced-motion: no-preference) { .ds-btn-primary { transition: filter 120ms ease; } } .ds-btn-primary:hover { filter: brightness(1.06); } .ds-btn-primary:focus-visible { outline: 2px solid #1f4fa3; outline-offset: 2px; }"
     },
     {
       "name": "Card (web)",
       "kind": "card",
       "refersTo": "card",
-      "description": "A feature card on a web page: Surface, hairline, no shadow.",
-      "html": "<div class=\"ds-card\"><h3>Zero-configuration sites</h3><p>Park a directory once and every folder inside it is served at its own .test address.</p></div>",
-      "css": ".ds-card { width: 300px; background: #f3efe7; border: 1px solid #c9c1b2; border-radius: 18px; padding: 22px; color: #2b2014; font: 400 15px/1.5 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', system-ui, sans-serif; } .ds-card h3 { margin: 0 0 8px; font: 800 20px/1.1 'Bricolage Grotesque', 'Avenir Next', system-ui, sans-serif; letter-spacing: -0.02em; } .ds-card p { margin: 0; color: #5c5041; }"
+      "description": "A feature card on the website: white, hairline, no shadow.",
+      "html": "<div class=\"ds-card\"><h3>Sites without set-up</h3><p>Park a folder once and every project in it is served at <code>&lt;folder&gt;.test</code>.</p></div>",
+      "css": ".ds-card { width: 300px; background: #ffffff; border: 1px solid #c6ccd5; border-radius: 6px; padding: 22px; color: #1f2329; font: 400 15.5px/1.55 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', system-ui, sans-serif; } .ds-card h3 { margin: 0 0 6px; font: 700 19px/1.25 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', system-ui, sans-serif; letter-spacing: -0.01em; } .ds-card p { margin: 0; color: #5f6876; } .ds-card code { font: 400 0.88em 'SF Mono', ui-monospace, Menlo, Consolas, monospace; background: #e1e4ea; padding: 1px 5px; border-radius: 4px; color: #1f2329; }"
     },
     {
       "name": "Install strip (web)",
       "kind": "custom",
       "refersTo": "install-strip",
-      "description": "The Night panel that holds the install command.",
-      "html": "<div class=\"ds-install\"><code><span class=\"ds-install-prompt\">$</span> curl -fsSL https://example.test/install.sh | bash</code><button class=\"ds-install-copy\">Copy</button></div>",
-      "css": ".ds-install { display: flex; align-items: center; gap: 14px; max-width: 560px; background: #221a12; color: #efe6d6; border-radius: 18px; padding: 18px 18px 18px 22px; } .ds-install code { flex: 1; min-width: 0; font: 400 14px/1.5 'SF Mono', ui-monospace, Menlo, monospace; white-space: nowrap; overflow-x: auto; scrollbar-width: none; } .ds-install-prompt { color: #e2ad3f; font-weight: 600; user-select: none; } .ds-install-copy { border: 1px solid #7a5200; background: #d49a1e; color: #2b2014; font: 600 14px/1 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', system-ui, sans-serif; padding: 10px 16px; border-radius: 10px; cursor: pointer; transition: filter 120ms ease; } .ds-install-copy:hover { filter: brightness(1.06); } .ds-install-copy:focus-visible { outline: 2px solid #e2ad3f; outline-offset: 2px; }"
-    },
-    {
-      "name": "Status dot",
-      "kind": "chip",
-      "refersTo": "menu-row",
-      "description": "Running, blocked and stopped differ in shape as well as colour.",
-      "html": "<div class=\"ds-status\"><span><i class=\"ds-status-running\"></i>Running</span><span><i class=\"ds-status-blocked\"></i>Blocked</span><span><i class=\"ds-status-stopped\"></i>Stopped</span></div>",
-      "css": ".ds-status { display: flex; gap: 24px; font: 13px/1.3 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', system-ui, sans-serif; color: #2b2014; } .ds-status span { display: inline-flex; align-items: center; gap: 10px; } .ds-status i { box-sizing: border-box; width: 8px; height: 8px; border-radius: 50%; } .ds-status-running { background: #2f6659; box-shadow: 0 0 0 3px #cddfd6; } .ds-status-blocked { background: #d49a1e; border: 2px solid #7a5200; } .ds-status-stopped { border: 2px solid #857a68; }"
+      "description": "The dark strip on the website that holds the install command.",
+      "html": "<div class=\"ds-install\"><code><span class=\"ds-install-prompt\">$ </span>curl -fsSL https://example.test/install.sh | bash</code><button class=\"ds-install-copy\">Copy</button></div>",
+      "css": ".ds-install { display: flex; align-items: center; gap: 14px; max-width: 560px; background: #1f2329; color: #e8ebf0; border-radius: 6px; padding: 18px 18px 18px 22px; } .ds-install code { flex: 1; min-width: 0; font: 400 14px/1.5 'SF Mono', ui-monospace, Menlo, Consolas, monospace; white-space: nowrap; overflow-x: auto; scrollbar-width: none; } .ds-install-prompt { color: #8ab6ff; font-weight: 600; user-select: none; } .ds-install-copy { border: 1px solid #1f4fa3; background: #2f6fd0; color: #ffffff; font: 600 14px/1 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', system-ui, sans-serif; padding: 10px 16px; border-radius: 6px; cursor: pointer; } .ds-install-copy:hover { filter: brightness(1.06); } .ds-install-copy:focus-visible { outline: 2px solid #8ab6ff; outline-offset: 2px; }"
     }
   ],
   "narrative": {
-    "northStar": "The Quiet Gatekeeper",
-    "overview": "Paddock stands at the gate and stays out of the way. It lives in the menu bar, answers when asked, and never asks back what it could work out itself. The look follows from that: a small number of warm, steady surfaces, one honey accent, and controls the Mac already knows how to draw. Nothing on screen performs.\n\nThe component philosophy is native and unremarkable. Checkboxes, pop-up buttons, tables and windows are the system's own, re-toned to Paddock's warm grounds so they belong to it without behaving differently. A custom shape appears only where macOS has none, and then it is as plain as the thing beside it.\n\nThere is one system in two registers. The Mac app is flat, dense and native. Web pages (the website and the device setup page) use the same colours, the same headline face and the same plain voice, with more room: very large headlines, rounder cards, a dark install strip and a single soft shadow under screenshots.\n\nPaddock is not stock white macOS with the default blue accent. It is not an Electron dashboard of sidebars, cards and gradients in a window. It is not a glossy developer brand of neon, glass and glow. It is not playful or mascot-led.",
+    "northStar": "Graphite",
+    "overview": "Paddock is one window. A source list on the left names every area (Overview, Sites, Services, Tasks, Mail, Logs, Dumps, Databases, Devices, Doctor, Settings) and the chosen area fills the rest. The window is drawn like a Mac utility: a cool grey ground, white panels and tables edged and ruled in grey hairlines, one blue for selection and links, and the system font throughout. A slim menu in the menu bar opens the window and starts or stops Paddock. Graphite replaces the look Paddock had through 0.7.0.\n\nControls are the system's own: buttons, checkboxes, switches, pop-up buttons, segmented controls, tables and the source list. Paddock draws its own shape only where macOS has none: the status lozenge, the running bar, the status dot, and the hairline panel.\n\nState is the thing the window exists to show, so it is drawn twice each time. A lozenge carries a colour and, when the state is not simply running, a mark and a word. A dot carries a colour and a shape. The running bar is repeated as a sentence under it.\n\nThe website and the device setup page use the same palette and the same system font, with larger type and more room.",
     "keyCharacteristics": [
-      "Warm paper-toned grounds and brown-black ink, in light and dark.",
-      "Honey is the only accent; pasture green means running, secured, checked.",
-      "Hairline edges carry structure. The app has no shadows.",
-      "System controls first; custom shapes only where the system has none.",
-      "One headline face, used for headings only."
+      "One window; every area has a row in the source list.",
+      "White hairline panels on a cool grey ground, in light; lifted graphite panels on a darker ground, in dark.",
+      "One blue: a fill for the selected row and the primary web button, a darker or lighter text value for links.",
+      "Green, red and grey mean running, needs attention and stopped. Each comes with a shape or a word.",
+      "The system font everywhere. No display face.",
+      "The app draws no shadows."
     ],
     "rules": [
       {
-        "name": "The Fill-Only Rule",
-        "body": "Honey is a fill. Honey as text or as an edge is always Honey Text, which is the darker value in light appearance and the lighter one in dark.",
-        "section": "colors"
-      },
-      {
-        "name": "The One Accent Rule",
-        "body": "Honey is the only accent. Pasture is a state, not a second brand colour: it says something is running, secured or checked, and appears nowhere else.",
+        "name": "The One Blue Rule",
+        "body": "There is one blue. It is a fill (Accent) behind the selected row, the hovered menu row and the primary web button, and it is text (Accent Text) for links and tinted controls. Accent Text is the darker value in light and the lighter one in dark.",
         "section": "colors"
       },
       {
         "name": "The Shape-And-Colour Rule",
-        "body": "State never rests on colour alone. Running is a filled green dot with a halo, blocked is a honey dot with a ring, stopped is an empty ring.",
+        "body": "State never rests on colour alone. A running dot is a filled circle with a halo, a blocked dot is a square, a stopped dot is an empty ring. A lozenge that is not simply running carries a mark (an exclamation mark, a pause sign) and says its state in words.",
         "section": "colors"
       },
       {
-        "name": "The Headings-Only Rule",
-        "body": "Bricolage Grotesque is for headings. Menus, tables, body text and controls keep the system font.",
+        "name": "The State Colours Rule",
+        "body": "As a fill, green means running, red means needs attention and grey means stopped. A lozenge or bar segment in one of these colours is always a statement about something Paddock runs.",
+        "section": "colors"
+      },
+      {
+        "name": "The System Font Rule",
+        "body": "Every heading, label and control is the system font. Size and weight make the hierarchy; a second typeface does not.",
         "section": "typography"
       },
       {
         "name": "The Hairline Rule",
-        "body": "In the app, an edge is a one-point Line stroke. A panel that needs to stand apart gets a Surface fill and a hairline, never a shadow.",
+        "body": "A panel is a Surface fill, 4-point corners and a one-point Line stroke. Rows inside it are divided by the same hairline. Nothing in the app is lifted with a shadow.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do use the system's own controls and re-tone them with the palette.",
-      "Do put content on Surface with a one-point Line hairline and 10-point corners when it needs a panel in the app.",
-      "Do keep Honey for fills and Honey Text for honey-coloured text and edges.",
-      "Do show state with shape as well as colour, as the status dot does.",
-      "Do give every colour its light and dark value; every screen follows the system appearance.",
-      "Do set headings in Bricolage Grotesque at weight 800 and leave everything else in the system font.",
-      "Do let web pages use the larger register: display-size headlines, 18px cards, the Night install strip, the one screenshot shadow."
+      "Do use the system's own controls, and the system's source list as it comes.",
+      "Do put content on a Surface panel with 4-point corners and a one-point Line hairline, on Ground.",
+      "Do give a new area a row in the source list and, when it is not edge to edge, the shared area header.",
+      "Do show state with a shape or a word as well as a colour: the lozenge, the status dot, the sentence under the running bar.",
+      "Do use Accent for the selected row and Accent Text for links.",
+      "Do take every colour from `Theme.swift`, so it has its light and dark value.",
+      "Do set headings with `Theme.heading(size)`: the system font, bold.",
+      "Do say what happened in plain words and name the fix."
     ],
     "donts": [
-      "Don't ship stock white macOS panels or the default blue accent.",
-      "Don't build an Electron-style dashboard: no sidebars of cards, no gradients, no custom controls that ignore the system.",
-      "Don't use neon gradients, glass, glow or dark-mode-only styling.",
-      "Don't add illustrations, mascots, emoji or jokey copy.",
-      "Don't draw shadows in the app.",
-      "Don't use Bricolage Grotesque for menus, tables, body text or controls.",
-      "Don't use Pasture as decoration; it means running, secured or checked.",
-      "Don't signal an error with red or an alert when a quiet line that names the fix will do."
+      "Don't draw shadows, blurs or gradients in the app.",
+      "Don't add a display typeface or a second font family.",
+      "Don't put Paddock's colours on source list rows; the system draws them for every state of the window.",
+      "Don't add a second accent colour.",
+      "Don't fill a lozenge or a bar with green, red or grey for anything other than state.",
+      "Don't show state by colour alone.",
+      "Don't open another window for a feature; it gets an area.",
+      "Don't raise an alert or an icon for an error that one quiet line can explain."
     ]
   }
 }

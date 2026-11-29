@@ -3,8 +3,8 @@ import CoreText
 import PaddockCore
 import SwiftUI
 
-/// Paddock's colours, the Graphite system: each follows the light or dark appearance. (DESIGN.md records
-/// the look through 0.7.0 until it is rewritten; this file is the authority.)
+/// Paddock's colours, the Graphite system: each follows the light or dark appearance. DESIGN.md describes
+/// the system; where the two differ, this file is the authority.
 enum Theme {
     /// Window content background: a cool pale grey.
     static let ground = dynamic(light: 0xECEEF2, dark: 0x1E2126)
