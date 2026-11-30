@@ -37,6 +37,8 @@ public struct Paths: Sendable {
     public var caddyData: URL { home.appendingPathComponent("caddy", isDirectory: true) }
     public var caddyfile: URL { config.appendingPathComponent("Caddyfile") }
     public var routerHome: URL { config.appendingPathComponent("valet", isDirectory: true) }
+    /// The certificate authorities PHP trusts: this Mac's own list and Paddock's root (`PHPCertificates`).
+    public var phpCertificates: URL { config.appendingPathComponent("php-ca-bundle.pem") }
     public var daemonSocket: URL { run.appendingPathComponent("paddockd.sock") }
     public var caddyAdminSocket: URL { run.appendingPathComponent("caddy-admin.sock") }
     /// Caddy serves plain HTTP here; in a development home the port helper forwards the HTTP port to it.
