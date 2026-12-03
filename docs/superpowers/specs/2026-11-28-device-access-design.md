@@ -236,8 +236,10 @@ Hardening from an independent review before release (2026-11-28):
 - **Reserved ports** include every site's task routes, not only shared sites'.
 
 Known limits: the site's folder name must be its site name (the plugin
-derives the host from the folder); the certificate lasts twelve hours and
-Vite reads it at start, so a very long session needs a dev-server restart.
+derives the host from the folder); Vite reads the certificate at start, so a
+dev server running past the certificate's life needs a restart. Since 1.1.0
+that life is ninety days, renewed in the last thirty (it was twelve hours,
+which a dev server left running overnight outlived).
 
 ## Later
 

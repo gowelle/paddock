@@ -30,7 +30,7 @@ final class CaddyfileTests: XCTestCase {
     func testObjectStorageIsServedAtItsOwnNameWithTheHostItsSignaturesWereMadeFor() {
         XCTAssertFalse(render(storage: nil).contains("storage.paddock.test"), "no storage service, no block")
         let text = render(storage: storage)
-        XCTAssertTrue(text.contains("https://storage.paddock.test {\n    bind \"unix//h/Paddock/run/https.sock\"\n    tls internal\n    reverse_proxy 127.0.0.1:8333 {"))
+        XCTAssertTrue(text.contains("https://storage.paddock.test {\n    bind \"unix//h/Paddock/run/https.sock\"\n    reverse_proxy 127.0.0.1:8333 {"))
         XCTAssertTrue(text.contains("header_up Host 127.0.0.1:8333"))
         XCTAssertTrue(text.contains("http://storage.paddock.test {\n    bind \"unix//h/Paddock/run/http.sock\"\n    redir https://{host}{uri}"))
         // Not sharing: nothing of it on the sockets other devices reach.
@@ -86,7 +86,7 @@ final class CaddyfileTests: XCTestCase {
         // Caddy listens only on Unix sockets; the global ports stay for URLs and redirects.
         XCTAssertFalse(out.contains("default_bind"))
         XCTAssertFalse(out.contains("127.0.0.1"))
-        XCTAssertTrue(out.contains("local_certs"))
+        XCTAssertTrue(out.contains("cert_issuer internal {"))
         XCTAssertTrue(out.contains("skip_install_trust"))
         XCTAssertTrue(out.contains("auto_https disable_redirects"))
         XCTAssertTrue(out.contains("storage file_system \"/h/Paddock/caddy\""))
@@ -102,6 +102,7 @@ final class CaddyfileTests: XCTestCase {
                         name "Paddock Local Authority"
                         root_cn "Paddock Local Authority - Root"
                         intermediate_cn "Paddock Local Authority - Intermediate"
+                        intermediate_lifetime 365d
                     }
                 }
             """), out)
@@ -143,10 +144,29 @@ final class CaddyfileTests: XCTestCase {
             + "    import paddock_php \"/h/Paddock/run/php-8.3.sock\"\n}"))
     }
 
+    /// Caddy's defaults (twelve hours, under a seven-day intermediate) leave a dev server that read its
+    /// certificate at start serving an expired one by morning.
+    func testCertificatesLastNinetyDaysUnderAnIntermediateThatOutlivesThem() {
+        let out = render([site("shop", secured: true)])
+        XCTAssertTrue(out.contains("    cert_issuer internal {\n        lifetime 90d\n    }\n    skip_install_trust"), out)
+        XCTAssertTrue(out.contains("intermediate_cn \"Paddock Local Authority - Intermediate\"\n"
+            + "            intermediate_lifetime 365d\n"), out)
+        XCTAssertGreaterThan(Caddyfile.intermediateLifetimeDays, Caddyfile.certificateLifetimeDays)
+        // Set once, for every name: a shared site has two blocks, and Caddy refuses a name whose blocks
+        // each bring their own issuer.
+        XCTAssertFalse(out.contains("tls "), out)
+        // Under Caddy's default authority the intermediate lasts seven days; a longer certificate is refused.
+        let old = Caddyfile.render(sites: [site("shop", secured: true)], defaultPHP: PHPVersion("8.4")!,
+                                   paths: Paths(home: URL(fileURLWithPath: "/h/Paddock")), settings: Settings(),
+                                   namesAuthority: false)
+        XCTAssertTrue(old.contains("    local_certs\n    skip_install_trust"), old)
+        XCTAssertFalse(old.contains("lifetime"), old)
+    }
+
     func testSecuredSiteGetsHttpsAndRedirect() {
         let out = render([site("shop", secured: true, pinned: true, php: v83)])
         XCTAssertTrue(out.contains("https://shop.test, https://*.shop.test {\n"
-            + "    bind \"unix//h/Paddock/run/https.sock\"\n    tls internal\n"
+            + "    bind \"unix//h/Paddock/run/https.sock\"\n"
             + "    import paddock_php \"/h/Paddock/run/php-8.3.sock\"\n}"))
         XCTAssertTrue(out.contains("http://shop.test, http://*.shop.test {\n    bind \"unix//h/Paddock/run/http.sock\"\n"
             + "    redir https://{host}:18443{uri}\n}"))
@@ -212,7 +232,6 @@ final class CaddyfileTests: XCTestCase {
         XCTAssertTrue(out.contains("""
         https://shop.test, https://*.shop.test {
             bind "unix//h/Paddock/run/lan.sock"
-            tls internal
             import paddock_php_only "/h/Paddock/run/php-8.4.sock" "/s/shop"
         }
 
@@ -231,7 +250,6 @@ final class CaddyfileTests: XCTestCase {
         XCTAssertTrue(out.contains("""
         https://shop.test, https://*.shop.test {
             bind "unix//h/Paddock/run/https.sock"
-            tls internal
             import paddock_php "/h/Paddock/run/php-8.4.sock"
         }
         """), out)
@@ -240,7 +258,6 @@ final class CaddyfileTests: XCTestCase {
         XCTAssertTrue(out.contains("""
         https:// {
             bind "unix//h/Paddock/run/lan.sock"
-            tls internal
             respond "This site isn't shared from Paddock." 404
         }
         """), out)
@@ -312,7 +329,6 @@ final class CaddyfileTests: XCTestCase {
         XCTAssertTrue(out.contains("""
         https://shop.test, https://*.shop.test {
             bind "unix//h/Paddock/run/https.sock"
-            tls internal
             handle "/app/admin/*" {
                 reverse_proxy 127.0.0.1:9000
             }

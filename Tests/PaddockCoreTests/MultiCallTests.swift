@@ -32,6 +32,20 @@ final class MultiCallTests: XCTestCase {
                        paths: paths, resources: { self.resources })
     }
 
+    /// `php` and Composer in the terminal open this Mac's own secured sites, as a site's own PHP does.
+    func testPhpAndComposerTrustPaddocksCertificatesOnceTheListExists() throws {
+        try installPHP()
+        let system = root.appendingPathComponent("cert.pem")
+        try Data("system".utf8).write(to: system)
+        try PHPCertificates.write(root: nil, to: paths.phpCertificates, system: system)
+        let trust = ["-d", "openssl.cafile=\(paths.phpCertificates.path)", "-d", "curl.cainfo=\(paths.phpCertificates.path)"]
+        let php = paths.phpDir(v85).appendingPathComponent("php").path
+        XCTAssertEqual(plan("php", ["-v"]), .exec(path: php, arguments: [php] + trust + ["-v"], setEnvironment: [:]))
+        XCTAssertEqual(plan("composer", ["install"]),
+                       .exec(path: php, arguments: [php] + trust
+                             + [resources.appendingPathComponent("composer.phar").path, "install"], setEnvironment: [:]))
+    }
+
     func testOtherNamesAreNotMultiCall() {
         XCTAssertEqual(plan("paddock", ["--help"]), .notMultiCall)
         XCTAssertEqual(plan("/x/bin/paddockd", []), .notMultiCall)

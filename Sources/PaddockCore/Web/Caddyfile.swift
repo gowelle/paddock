@@ -40,6 +40,14 @@ public enum Caddyfile {
     /// could pick instead by name.
     public static let authorityName = "Paddock Local Authority"
 
+    /// How long a site's certificate lasts. Caddy's own default is twelve hours, and a program that reads the
+    /// certificate once when it starts (a dev server left running overnight) then serves an expired one.
+    /// Caddy renews in the last third, so the file on disk always has at least thirty days left.
+    public static let certificateLifetimeDays = 90
+    /// How long the authority's intermediate lasts. A certificate never outlives the intermediate that signed
+    /// it, so this is what lets one last `certificateLifetimeDays`; Caddy's default is seven days.
+    public static let intermediateLifetimeDays = 365
+
     /// `namesAuthority: false` leaves Caddy's default CA names (tests only: it makes an old home).
     /// `proxies`: site name -> its approved routes (path prefix -> port on 127.0.0.1). A site with routes gets
     /// its own block(s) where each route is handled before the PHP router; every other site renders as without.
@@ -64,6 +72,7 @@ public enum Caddyfile {
                         name \(quote(authorityName))
                         root_cn \(quote(authorityName + " - Root"))
                         intermediate_cn \(quote(authorityName + " - Intermediate"))
+                        intermediate_lifetime \(intermediateLifetimeDays)d
                     }
                 }
             """ : ""
@@ -89,12 +98,21 @@ public enum Caddyfile {
 
 
         """ + "\n"
+        // Every certificate comes from Paddock's own authority. The lifetime is set here, once: a site that
+        // is shared has two blocks, and Caddy refuses a name whose blocks each bring their own issuer.
+        // Under Caddy's default authority (tests only) the intermediate lasts seven days, which a longer
+        // certificate may not exceed, so those keep Caddy's default lifetime.
+        let issuer = namesAuthority ? """
+        cert_issuer internal {
+                lifetime \(certificateLifetimeDays)d
+            }
+        """ : "local_certs"
         var out = """
         {
             admin \(quote("unix/" + paths.caddyAdminSocket.path))
             http_port \(settings.httpPort)
             https_port \(settings.httpsPort)
-            local_certs
+            \(issuer)
             skip_install_trust\(pki)
             auto_https disable_redirects
             storage file_system \(quote(paths.caddyData.path))
@@ -161,7 +179,6 @@ public enum Caddyfile {
 
             https://\(storage.host) {
                 bind \(httpsBind)
-                tls internal
                 \(proxy)
             }
 
@@ -178,7 +195,6 @@ public enum Caddyfile {
 
                 https://\(storage.host) {
                     bind \(lanHTTPSBind)
-                    tls internal
                     @read {
                         method GET HEAD
                         path_regexp ^/[^/]+/.*[^/]$
@@ -216,7 +232,6 @@ public enum Caddyfile {
 
             https:// {
                 bind \(lanHTTPSBind)
-                tls internal
                 respond \(quote(Messages.lanNotShared)) 404
             }
 
@@ -250,7 +265,6 @@ public enum Caddyfile {
 
         https://\(site.host), https://*.\(site.host) {
             bind \(httpsBind)
-            tls internal
         \(body)
         }
 

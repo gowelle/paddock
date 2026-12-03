@@ -553,6 +553,82 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(engine!.status().needsTrust, false, "the fake keychain trusts it")
     }
 
+    /// A dev server reads its site's certificate once, when it starts. Caddy's default of twelve hours meant
+    /// one left running overnight served an expired certificate.
+    func testASitesCertificateLastsNinetyDays() async throws {
+        let (trust, _) = fakeTrust()
+        try startEngine(trust: trust)
+        _ = await engine!.handle(.secure(site: "plain-php"))
+        XCTAssertEqual(try curlHTTPS("plain-php.test", "/", trustingOnly: trust.rootCertificate).status, 200)
+        let leaf = paths.caddyData.appendingPathComponent("certificates/local/plain-php.test/plain-php.test.crt")
+        let days = try XCTUnwrap(CertificateTrust.expiry(ofCertificateAt: leaf)).timeIntervalSinceNow / 86_400
+        XCTAssertEqual(days, 90, accuracy: 0.1)
+    }
+
+    /// A home from before certificates lasted ninety days holds a seven-day intermediate, which caps every
+    /// certificate it signs. The next start makes the intermediate and the certificates again under the same
+    /// root, so nothing has to be trusted again on this Mac or on a phone set up for it.
+    func testAnIntermediateTooShortForAFullCertificateIsMadeAgainUnderTheSameRoot() async throws {
+        let (trust, _) = fakeTrust()
+        try startEngine(trust: trust)
+        _ = await engine!.handle(.secure(site: "plain-php"))
+        XCTAssertEqual(try curlHTTPS("plain-php.test", "/", trustingOnly: trust.rootCertificate).status, 200)
+        let local = paths.caddyData.appendingPathComponent("pki/authorities/local")
+        let intermediate = local.appendingPathComponent("intermediate.crt")
+        let leaf = paths.caddyData.appendingPathComponent("certificates/local/plain-php.test/plain-php.test.crt")
+        let before = (root: CertificateTrust.fingerprint(of: trust.rootCertificate),
+                      intermediate: CertificateTrust.fingerprint(of: intermediate),
+                      leaf: CertificateTrust.fingerprint(of: leaf))
+        XCTAssertNotNil(before.leaf)
+
+        // A start that finds the intermediate able to cover a full certificate leaves everything alone.
+        engine!.shutdown()
+        try startEngine(trust: trust)
+        XCTAssertEqual(CertificateTrust.fingerprint(of: intermediate), before.intermediate)
+        XCTAssertEqual(CertificateTrust.fingerprint(of: leaf), before.leaf)
+
+        // 300 days on, the intermediate has 65 days left: less than a certificate's ninety.
+        engine!.shutdown()
+        let later = Engine.development(paths: paths, settings: settings, trust: trust)
+        later.certificateClock = { Date().addingTimeInterval(300 * 86_400) }
+        engine = later
+        try later.start()
+        XCTAssertEqual(try curlHTTPS("plain-php.test", "/", trustingOnly: trust.rootCertificate).status, 200,
+                       "the new certificate still leads to the root that was trusted")
+        XCTAssertEqual(CertificateTrust.fingerprint(of: trust.rootCertificate), before.root)
+        XCTAssertNotEqual(CertificateTrust.fingerprint(of: intermediate), before.intermediate)
+        XCTAssertNotEqual(CertificateTrust.fingerprint(of: leaf), before.leaf)
+    }
+
+    /// PHP checks certificates against a file, not the keychain, so an app calling its own
+    /// `https://…test` address (or object storage's) was refused. Both of PHP's ways out are covered:
+    /// its own streams and curl.
+    func testPHPTrustsThisMacsOwnSecuredSites() async throws {
+        let caller = parked.appendingPathComponent("caller", isDirectory: true)
+        try FileManager.default.createDirectory(at: caller, withIntermediateDirectories: true)
+        try Data(#"""
+        <?php
+        $port = (int) $_GET['port'];
+        $context = stream_context_create(['ssl' => ['peer_name' => 'plain-php.test']]);
+        $socket = @stream_socket_client("tls://127.0.0.1:$port", $errno, $error, 5, STREAM_CLIENT_CONNECT, $context);
+        echo $socket ? 'stream:trusted' : "stream:refused:$error";
+        $curl = curl_init("https://plain-php.test:$port/");
+        curl_setopt_array($curl, [CURLOPT_RESOLVE => ["plain-php.test:$port:127.0.0.1"],
+                                  CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 5]);
+        $body = curl_exec($curl);
+        echo curl_errno($curl) === 0 ? " curl:$body" : ' curl:refused:' . curl_error($curl);
+        """#.utf8).write(to: caller.appendingPathComponent("index.php"))
+        let (trust, _) = fakeTrust()
+        try startEngine(trust: trust)
+        _ = await engine!.handle(.secure(site: "plain-php"))
+        XCTAssertEqual(try curlHTTPS("plain-php.test", "/", trustingOnly: trust.rootCertificate).status, 200)
+
+        let answer = try get("caller.test", "/?port=\(settings.httpsPort)")
+        XCTAssertEqual(answer.status, 200)
+        XCTAssertTrue(answer.body.hasPrefix("stream:trusted curl:plain:"), answer.body)
+        XCTAssertTrue(try String(contentsOf: paths.phpCertificates, encoding: .utf8).contains("Paddock Local Authority"))
+    }
+
     /// A home whose CA Caddy created under its default names, and an engine for it now.
     private func homeWithDefaultNamedAuthority() throws -> (oldName: String, root: URL) {
         try StateStore(paths: paths).update { $0.secured = ["plain-php"] }

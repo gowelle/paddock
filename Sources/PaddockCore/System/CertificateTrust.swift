@@ -179,6 +179,18 @@ public struct CertificateTrust: Sendable {
         return name as String?
     }
 
+    /// When the first certificate in a PEM file stops being valid; nil if the file is missing or holds no
+    /// readable certificate. Reads the file only; the keychain is not involved.
+    public static func expiry(ofCertificateAt url: URL) -> Date? {
+        guard let der = der(ofCertificateAt: url),
+              let certificate = SecCertificateCreateWithData(nil, der as CFData),
+              let values = SecCertificateCopyValues(certificate, [kSecOIDX509V1ValidityNotAfter] as CFArray, nil)
+                  as? [CFString: Any],
+              let entry = values[kSecOIDX509V1ValidityNotAfter] as? [CFString: Any],
+              let seconds = entry[kSecPropertyKeyValue] as? Double else { return nil }
+        return Date(timeIntervalSinceReferenceDate: seconds)
+    }
+
     /// SHA-256 of the first certificate's DER bytes (of the whole file if it holds no PEM certificate).
     static func fingerprint(of url: URL) -> String? {
         guard let data = der(ofCertificateAt: url) ?? (try? Data(contentsOf: url)) else { return nil }

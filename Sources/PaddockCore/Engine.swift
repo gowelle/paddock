@@ -151,6 +151,8 @@ public final class Engine: @unchecked Sendable {
     private let portHolders: @Sendable ([Int]) -> [PortHolder]
     /// False renders Caddy's default CA names, as homes made before Paddock named its own (tests only).
     var namesCertificateAuthority = true
+    /// The time certificates' remaining life is measured from (tests move it).
+    var certificateClock: @Sendable () -> Date = { Date() }
     /// The file `status().resolverInstalled` reads; `/etc/resolver/<tld>` unless a test says otherwise.
     let resolverFile: URL
     /// True in a development home: the engine checks the web ports and runs `paddock-ports` on them.
@@ -373,6 +375,7 @@ public final class Engine: @unchecked Sendable {
         }
         let state = try prepareState(updatingBuilds: true)
         replaceDefaultNamedAuthority()
+        replaceShortLivedIntermediate()
         let chosenState = chooseLANPort(state)
 
         var helper: URL?
@@ -388,6 +391,7 @@ public final class Engine: @unchecked Sendable {
 
         do {
             try writeConfigs(chosenState)
+            syncPHPCertificates()
             for v in versionsInUse(chosenState).sorted() { try startFPM(v) }
             try startCaddy()
             try waitUntilReady()
@@ -434,10 +438,38 @@ public final class Engine: @unchecked Sendable {
             + "kept at \(kept.path) until you approve the change with paddock trust")
     }
 
+    /// A certificate never outlives the intermediate that signed it, and Caddy keeps the intermediate in its
+    /// storage whatever the Caddyfile says. So an intermediate that can no longer cover a full-length
+    /// certificate (one made under Caddy's seven-day default, by a Paddock before certificates lasted
+    /// `Caddyfile.certificateLifetimeDays`, or one near its own end) is removed with the certificates it
+    /// signed, and Caddy makes new ones. The root stays, so nothing has to be trusted again, on this Mac or
+    /// on a device set up for it. Call while Caddy is not running.
+    private func replaceShortLivedIntermediate() {
+        let intermediate = authorityDirectory.appendingPathComponent("intermediate.crt")
+        guard namesCertificateAuthority,
+              let expiry = CertificateTrust.expiry(ofCertificateAt: intermediate),
+              expiry.timeIntervalSince(certificateClock()) < TimeInterval(Caddyfile.certificateLifetimeDays) * 86_400 else { return }
+        for item in [intermediate, authorityDirectory.appendingPathComponent("intermediate.key"),
+                     issuedCertificatesDirectory] {
+            try? FileManager.default.removeItem(at: item)
+        }
+        log("sites' certificates are made again, to last \(Caddyfile.certificateLifetimeDays) days; "
+            + "the certificate authority is unchanged")
+    }
+
+    /// Keeps the list of authorities PHP trusts (`PHPCertificates`) holding the current root.
+    func syncPHPCertificates() {
+        let root = FileManager.default.fileExists(atPath: rootCertificate.path) ? rootCertificate : nil
+        do { try PHPCertificates.write(root: root, to: paths.phpCertificates) } catch {
+            log("could not write the certificates PHP trusts: \(error.localizedDescription)")
+        }
+    }
+
     /// Works out now whether macOS trusts the current root, when that matters (trust on, a secured site,
     /// a root on disk), and whether a replaced root is still trusted. Only from paths that may wait:
     /// `start` and the trust attempts of `secure` and `trust`.
     func refreshTrustChecks() {
+        syncPHPCertificates()
         if let replacedRootsTrusted, trust?.replacedRoots().isEmpty == false { replacedRootsTrusted.refresh() }
         guard let rootTrusted, FileManager.default.fileExists(atPath: rootCertificate.path),
               !store.load().secured.isEmpty else { return }
@@ -520,6 +552,7 @@ public final class Engine: @unchecked Sendable {
         var state = try prepareState(updatingBuilds: false)
         if flags.running { state = chooseLANPort(state) }
         try writeConfigs(state)
+        syncPHPCertificates()
         guard flags.running else { return }
 
         let wanted = versionsInUse(state)
@@ -938,6 +971,7 @@ public final class Engine: @unchecked Sendable {
         try supervisor.start(ProcessSpec(
             name: Self.fpmName(v), executable: installer.fpmBinary(v),
             arguments: ["-y", conf.path, "-c", paths.phpIni(v).path, "-F"]
+                + PHPCertificates.arguments(paths: paths, ini: paths.phpIni(v))
                 + Xdebug.arguments(for: v, state: store.load(), paths: paths),
             logFile: paths.log.appendingPathComponent("\(Self.fpmName(v)).out.log")))
         fpmVersions.insert(v)
@@ -1055,6 +1089,7 @@ public final class Engine: @unchecked Sendable {
             guard Date() < deadline else { return false }
             Thread.sleep(forTimeInterval: 0.05)
         }
+        syncPHPCertificates()
         return true
     }
 

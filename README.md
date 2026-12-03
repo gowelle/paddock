@@ -540,8 +540,10 @@ with no change to the project.
   the certificate up.
 - The project folder must be named after the site (`blog` for
   `blog.test`): the plugin derives the address from the folder.
-- The certificate lasts twelve hours and Vite reads it at start. If hot
-  reload stops after a long session, restart the dev server.
+- Vite reads the certificate once, at start. A site's certificate lasts
+  ninety days and is renewed in its last thirty, so a dev server left
+  running for weeks keeps working; one running for more than a month needs
+  a restart.
 - Paddock leaves `~/.config/valet` alone when Valet itself made it or has
   been installed into it since. When sharing is turned off it removes only
   what it made: its links, its marker and its own `config.json`.
@@ -587,6 +589,15 @@ the device: the certificate or the proxy setting.
 | `paddock unisolate` | Return the current site to the default PHP version. |
 
 Paddock supports PHP 8.1 and later.
+
+**PHP trusts Paddock's certificate.** PHP checks a server's certificate
+against a file of authorities, not against the keychain, so on its own it
+would refuse `https://shop.test` even while the browser opens it. Paddock
+starts PHP (your sites', and `php` and `composer` in the terminal) with
+`openssl.cafile` and `curl.cainfo` pointing at a file that holds macOS's
+own authorities and Paddock's. An app can then call its own HTTPS address,
+another site's, or object storage at `https://storage.paddock.test`. If
+your `php.ini` sets either one itself, yours is used.
 
 ### Xdebug
 
@@ -920,7 +931,7 @@ Everything Paddock writes lives under
 | Path | Contents |
 |---|---|
 | `bin/` | The `php` and `composer` shims, `php-versions/` with installed PHP builds, and `php-extensions/` with Paddock's Xdebug for the versions it was switched on for. |
-| `config/` | Regenerated configuration, including the `Caddyfile` and the vendored router home. |
+| `config/` | Regenerated configuration, including the `Caddyfile`, the vendored router home and `php-ca-bundle.pem`, the authorities PHP trusts. |
 | `php/` | Your PHP settings, such as `php/8.4/php.ini`. Never regenerated. |
 | `run/` | Owner-only Unix sockets and pid files. |
 | `log/` | Paddock, service and task logs. |

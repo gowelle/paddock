@@ -24,6 +24,8 @@ public enum MultiCall {
 
         var argv = [binary]
         if let ini = resolver.ini(for: version) { argv += ["-c", ini.path] }
+        // `php` and Composer open this Mac's own secured sites as PHP-FPM does.
+        argv += PHPCertificates.arguments(paths: paths, ini: resolver.ini(for: version))
         // Xdebug follows the version's switch for `php`. Composer is left without it: it would only be slower,
         // and it restarts itself without Xdebug anyway.
         if name == "php" { argv += resolver.xdebugArguments(for: version) }
