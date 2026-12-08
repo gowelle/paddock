@@ -516,7 +516,8 @@ The setting belongs to one Wi-Fi network and holds the Mac's address as a
 number. If the Mac gets a new address from the router, or you move to
 another network, open the setup address again from `paddock status` and
 enter the new rules address. Giving the Mac a fixed address in the router
-avoids this.
+avoids this. The Paddock app shows a notification with the old and the new
+address when the Mac's address changes.
 
 The certificate is installed once and covers every site. A site shared
 later is added to the rules file; if the device does not pick it up, turn
