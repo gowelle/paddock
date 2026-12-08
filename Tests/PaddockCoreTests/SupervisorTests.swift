@@ -188,10 +188,14 @@ final class SupervisorTests: XCTestCase {
     func testStopSendsTheSpecsSignal() throws {
         supervisor = Supervisor(stopGracePeriod: 5)
         let marker = dir.appendingPathComponent("int").path
-        var spec = shell("int", "trap '' TERM; trap 'echo int > \"\(marker)\"; exit 0' INT; while :; do sleep 0.05; done")
+        let ready = dir.appendingPathComponent("ready").path
+        // The loop runs no child process. A shell that is waiting for a child when SIGINT arrives drops the
+        // signal if that child ends normally, so a `sleep` in the loop made this test fail now and then.
+        var spec = shell("int", "trap '' TERM; trap 'echo int > \"\(marker)\"; exit 0' INT; "
+            + "echo ready > \"\(ready)\"; while :; do :; done")
         spec.stopSignal = SIGINT
         try supervisor.start(spec)
-        Thread.sleep(forTimeInterval: 0.3) // Let the shell set its traps.
+        XCTAssertTrue(waitUntil(5) { FileManager.default.fileExists(atPath: ready) }, "the shell set its traps")
         let started = Date()
         supervisor.stop("int")
         XCTAssertLessThan(Date().timeIntervalSince(started), 3, "stopped by SIGINT, not by the SIGKILL fallback")
