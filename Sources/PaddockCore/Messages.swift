@@ -116,6 +116,16 @@ public enum Messages {
         "\(host) is no longer shared on your network."
     }
 
+    /// The title of the notification the app shows when this Mac's LAN address changes.
+    public static let lanAddressChangedTitle = "This Mac's network address changed"
+
+    /// `192.168.1.23 is now 192.168.1.40. A phone or computer that reached this Mac at the old address needs
+    /// the new one.`
+    public static func lanAddressChanged(_ change: LANAddressChange) -> String {
+        "\(change.old) is now \(change.new). "
+            + "A phone or computer that reached this Mac at the old address needs the new one."
+    }
+
     public static func phpNotAvailable(_ version: PHPVersion) -> String {
         "PHP \(version) isn't available for Intel Macs yet."
     }

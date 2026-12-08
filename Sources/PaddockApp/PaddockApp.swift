@@ -131,6 +131,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Shows and takes down crash notifications; the model tells it what crashed.
     static let notifier = CrashNotifier()
 
+    /// Tells the user when this Mac's LAN address changes, so a device still using the old one isn't a mystery.
+    static let lanAddress = LANAddressNotifier()
+
     /// Reads the mail service wherever the daemon's status says it answers.
     static let mail = MailModel(client: HTTPMailClient(), services: { model.status?.services ?? [] })
 
@@ -159,6 +162,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Self.model.alertSink = Self.notifier
         Self.notifier.restart = { alert in Task { await Self.model.restart(alert) } }
         Self.notifier.openLog = { alert in Self.model.openCrashLog(alert) }
+        // The daemon reads the address for each status; ask for one now rather than at the next refresh.
+        Self.lanAddress.changed = {
+            guard Self.isLicenseAccepted else { return }
+            Task { await Self.model.refresh() }
+        }
+        Self.lanAddress.start()
         // The menu bar app keeps watching even with every window closed, so a crash is noticed and badged.
         Self.model.refreshInterval = 5
         if UserDefaults.standard.bool(forKey: Self.licenseAcceptedKey) {
