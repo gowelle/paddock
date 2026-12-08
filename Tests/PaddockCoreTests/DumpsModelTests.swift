@@ -216,15 +216,21 @@ final class DumpListenerTests: XCTestCase {
         }
 
         listener.stop()
-        let fd = Darwin.socket(AF_INET, SOCK_STREAM, 0)
-        defer { Darwin.close(fd) }
         var address = sockaddr_in()
         address.sin_family = sa_family_t(AF_INET)
         address.sin_addr.s_addr = inet_addr("127.0.0.1")
         address.sin_port = UInt16(port).bigEndian
-        let refused = withUnsafePointer(to: &address) {
-            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { Darwin.connect(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) }
-        }
+        // The system closes the port a moment after the listener is cancelled, so ask until it refuses.
+        var refused: Int32 = 0
+        let closing = Date().addingTimeInterval(5)
+        repeat {
+            let fd = Darwin.socket(AF_INET, SOCK_STREAM, 0)
+            refused = withUnsafePointer(to: &address) {
+                $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { Darwin.connect(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) }
+            }
+            Darwin.close(fd)
+            if refused != -1 { Thread.sleep(forTimeInterval: 0.02) }
+        } while refused != -1 && Date() < closing
         XCTAssertEqual(refused, -1, "nothing listens after stop, so PHP falls back to the page")
     }
 
