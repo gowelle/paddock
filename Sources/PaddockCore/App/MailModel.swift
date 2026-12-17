@@ -26,6 +26,19 @@ public enum MailBody: String, CaseIterable, Identifiable, Sendable {
     public var id: String { rawValue }
 }
 
+/// The `Clear…` question as the dialog presents it; confirming hands it back whole.
+public struct MailClearRequest: Identifiable, Equatable, Sendable {
+    public var id: UUID { token }
+    public let title: String
+    /// Issued with the question; confirms only that question, once.
+    public let token: UUID
+
+    public init(title: String, token: UUID) {
+        self.title = title
+        self.token = token
+    }
+}
+
 /// Everything the Mail window and the menu's Mail row show, and every action they take. The views hold no
 /// logic. It reads the mail service only while something is watching.
 @MainActor
@@ -48,8 +61,13 @@ public final class MailModel: ObservableObject {
     @Published public private(set) var lastError: String?
     /// What the list is narrowed to; empty shows every message.
     @Published public private(set) var query = ""
+    /// The `Clear…` question being shown; nil once hidden (which alone confirms or cancels nothing).
+    @Published public private(set) var clearRequest: MailClearRequest?
+    /// The one question whose confirmation may delete everything: issued by `askToClear`, ended by its use or cancel.
+    private var clearGrant: MailClearRequest?
+
     /// True while `Clear…` is asking whether to delete every message.
-    @Published public private(set) var isAskingToClear = false
+    public var isAskingToClear: Bool { clearRequest != nil }
 
     /// How many messages the list holds.
     public static let listLimit = 100
@@ -196,17 +214,30 @@ public final class MailModel: ObservableObject {
     /// `Clear…`: asks first. Nothing is deleted until `confirmClear`.
     public func askToClear() {
         guard canClear else { return }
-        isAskingToClear = true
+        let request = MailClearRequest(title: clearQuestion, token: UUID())
+        clearGrant = request
+        clearRequest = request
     }
 
+    /// The dialog went away by itself (as it does after any button): hides the question, nothing more.
+    public func hideClearQuestion() {
+        clearRequest = nil
+    }
+
+    /// Cancel, Escape, or the window going away: the question's token can no longer delete anything.
     public func cancelClear() {
-        isAskingToClear = false
+        clearRequest = nil
+        clearGrant = nil
     }
 
-    /// Deletes every caught message, and only as the answer to the question `askToClear` put.
-    public func confirmClear() async {
-        guard isAskingToClear, case .running(let base, _) = endpoint else { return }
-        isAskingToClear = false
+    /// Deletes every caught message, as the answer to the question `askToClear` put. Only the question this
+    /// model issued last, not yet used or cancelled, deletes anything (checked and used up at once, whatever
+    /// has hidden the dialog).
+    public func confirmClear(_ request: MailClearRequest) async {
+        guard let grant = clearGrant, grant == request else { return }
+        clearGrant = nil
+        clearRequest = nil
+        guard case .running(let base, _) = endpoint else { return }
         do {
             try await client.delete(at: base, ids: [])
             close()
@@ -316,7 +347,8 @@ public final class MailModel: ObservableObject {
         if total != 0 { total = 0 }
         if selection != nil { close() }
         if lastError != nil { lastError = nil }
-        if isAskingToClear { isAskingToClear = false }
+        if clearRequest != nil { clearRequest = nil }
+        if clearGrant != nil { clearGrant = nil }
     }
 
     /// `Paddock couldn't delete the message: Mail didn't answer.`

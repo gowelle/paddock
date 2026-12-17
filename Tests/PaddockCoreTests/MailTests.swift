@@ -330,34 +330,69 @@ final class MailModelTests: XCTestCase {
         XCTAssertEqual(model.messages.map(\.id), ["a"])
     }
 
-    func testClearDeletesEverythingOnlyAfterItsQuestionIsConfirmed() async {
+    func testClearDeletesEverythingOnlyAfterItsQuestionIsConfirmed() async throws {
         let mail = FakeMail()
         mail.inboxAnswer = .success(MailInbox(total: 2, unread: 1, messages: [unreadMail, readMail]))
         let model = model(mail)
         await model.refresh()
 
-        // No question asked: nothing is deleted.
-        await model.confirmClear()
+        // No question asked: nothing is deleted, and a forged question confirms nothing.
+        await model.confirmClear(MailClearRequest(title: "Delete all 2 caught messages?", token: UUID()))
         XCTAssertFalse(mail.requests.contains("delete []"))
 
         model.askToClear()
         XCTAssertTrue(model.isAskingToClear)
         XCTAssertEqual(model.clearQuestion, "Delete all 2 caught messages?")
+        let cancelled = try XCTUnwrap(model.clearRequest)
         model.cancelClear()
-        await model.confirmClear()
+        XCTAssertNil(model.clearRequest)
+        await model.confirmClear(cancelled)
         XCTAssertFalse(mail.requests.contains("delete []"))
 
         model.askToClear()
+        let question = try XCTUnwrap(model.clearRequest)
+        XCTAssertNotEqual(question.token, cancelled.token)
         mail.inboxAnswer = .success(MailInbox(total: 0, unread: 0, messages: []))
-        await model.confirmClear()
+        await model.confirmClear(question)
         XCTAssertEqual(mail.requests.filter { $0 == "delete []" }.count, 1)
         XCTAssertFalse(model.isAskingToClear)
         XCTAssertEqual(model.messages, [])
+
+        // A confirmed question is used up.
+        await model.confirmClear(question)
+        XCTAssertEqual(mail.requests.filter { $0 == "delete []" }.count, 1)
 
         // An empty mailbox has nothing to ask about.
         model.askToClear()
         XCTAssertFalse(model.isAskingToClear)
         XCTAssertFalse(model.canClear)
+    }
+
+    func testClearStillConfirmsWhenSwiftUIMovesTheDialogAway() async throws {
+        let mail = FakeMail()
+        mail.inboxAnswer = .success(MailInbox(total: 1, unread: 0, messages: [readMail]))
+        let model = model(mail)
+        await model.refresh()
+
+        // SwiftUI hides the dialog before running the button: the question still confirms.
+        model.askToClear()
+        let question = try XCTUnwrap(model.clearRequest)
+        model.hideClearQuestion()
+        XCTAssertFalse(model.isAskingToClear)
+        mail.inboxAnswer = .success(MailInbox(total: 0, unread: 0, messages: []))
+        await model.confirmClear(question)
+        XCTAssertEqual(mail.requests.filter { $0 == "delete []" }.count, 1)
+
+        // Or runs the button first and hides it after.
+        mail.inboxAnswer = .success(MailInbox(total: 1, unread: 0, messages: [readMail]))
+        await model.refresh()
+        model.askToClear()
+        let other = try XCTUnwrap(model.clearRequest)
+        mail.inboxAnswer = .success(MailInbox(total: 0, unread: 0, messages: []))
+        await model.confirmClear(other)
+        model.hideClearQuestion()
+        XCTAssertEqual(mail.requests.filter { $0 == "delete []" }.count, 2)
+        XCTAssertFalse(model.isAskingToClear)
     }
 
     func testMarkingTheOpenMessageUnreadClosesIt() async {

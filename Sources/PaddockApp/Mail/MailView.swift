@@ -72,12 +72,17 @@ struct MailList: View {
             list
         }
         .background(Theme.surface)
-        .confirmationDialog(mail.clearQuestion, isPresented: Binding(
-            get: { mail.isAskingToClear },
-            set: { showing in if !showing { mail.cancelClear() } })) {
-            Button("Delete All", role: .destructive) { Task { await mail.confirmClear() } }
+        // Leaving the window withdraws an unanswered question.
+        .onDisappear { mail.cancelClear() }
+        // The buttons get the question as it was presented: hiding the dialog (before or after a button runs)
+        // only hides it; Cancel and Escape cancel it, and confirming hands its token back.
+        .confirmationDialog(mail.clearRequest?.title ?? "", isPresented: Binding(
+            get: { mail.clearRequest != nil },
+            set: { showing in if !showing { mail.hideClearQuestion() } }),
+            presenting: mail.clearRequest) { request in
+            Button("Delete All", role: .destructive) { Task { await mail.confirmClear(request) } }
             Button("Cancel", role: .cancel) { mail.cancelClear() }
-        } message: {
+        } message: { _ in
             Text("This can't be undone.")
         }
     }
